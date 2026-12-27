@@ -1,0 +1,2430 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ruang Kebiasaan — Pro Growth Edition</title>
+  <!-- Tailwind CSS CDN untuk tata letak responsif dan ringan -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js CDN (hanya dirender saat tab Grafik dibuka, dengan fallback SVG/CSS jika offline) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FAF7F2',
+            sand: '#EFE9DE',
+            sage: {
+              50: '#F2F7F3',
+              100: '#DFECE2',
+              200: '#BFD7C5',
+              500: '#5C8768',
+              600: '#476C51',
+              700: '#35523D',
+            },
+            terracotta: {
+              50: '#FDF4F0',
+              100: '#FADFD5',
+              500: '#C86D51',
+              600: '#AE563B',
+            },
+            ink: {
+              900: '#252927',
+              700: '#464D49',
+              500: '#6E7772',
+              400: '#939C97',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Variabel tema dinamis (Light/Dark + 4 Palet Warna) */
+    :root {
+      --bg-app: #FAF7F2;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #EFE9DE;
+      --accent-primary: #5C8768;
+      --accent-primary-hover: #476C51;
+      --accent-soft: #E5EFE7;
+      --accent-soft-text: #35523D;
+      --accent-secondary: #C86D51;
+      --accent-secondary-soft: #FADFD5;
+    }
+    html.dark {
+      --bg-app: #0C0A09;
+      --bg-surface: #1C1917;
+      --bg-subtle: #292524;
+      --accent-soft: rgba(92, 135, 104, 0.24);
+      --accent-soft-text: #CBE0CF;
+      --accent-secondary-soft: rgba(200, 109, 81, 0.25);
+    }
+    body {
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg-app);
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: contain;
+    }
+    .theme-surface {
+      background-color: var(--bg-surface);
+    }
+    .theme-subtle {
+      background-color: var(--bg-subtle);
+    }
+    .theme-primary-bg {
+      background-color: var(--accent-primary);
+    }
+    .theme-primary-bg:hover {
+      background-color: var(--accent-primary-hover);
+    }
+    .theme-primary-text {
+      color: var(--accent-primary);
+    }
+    .theme-soft-badge {
+      background-color: var(--accent-soft);
+      color: var(--accent-soft-text);
+    }
+    .theme-secondary-text {
+      color: var(--accent-secondary);
+    }
+    .theme-secondary-badge {
+      background-color: var(--accent-secondary-soft);
+      color: var(--accent-secondary);
+    }
+    .custom-scroll::-webkit-scrollbar {
+      height: 6px;
+      width: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(92, 135, 104, 0.35);
+      border-radius: 9999px;
+    }
+    @keyframes gentlePop {
+      0% { transform: scale(0.92); }
+      60% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+    .pop-once {
+      animation: gentlePop 0.16s ease-out;
+    }
+  </style>
+</head>
+<body class="text-ink-900 dark:text-stone-100 min-h-screen transition-colors duration-200">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-8">
+
+    <!-- 1. HEADER, TANGGAL, TEMA & AKSI UTAMA -->
+    <header class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-5">
+      <div class="flex items-start sm:items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl theme-primary-bg text-white flex items-center justify-center shadow-sm shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 21c0-5 4-8.5 8.5-8.5 0 5-4 8.5-8.5 8.5zm0 0c0-5-4-8.5-8.5-8.5 0 5 4 8.5 8.5 8.5zm0 0V3" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">Ruang Kebiasaan</h1>
+            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full theme-soft-badge">
+              Pro Growth Edition
+            </span>
+          </div>
+          <div class="flex items-center gap-2 mt-1 flex-wrap text-xs sm:text-sm text-ink-500 dark:text-stone-400">
+            <span id="todayDateLabel" class="font-medium text-ink-700 dark:text-stone-200"></span>
+            <span id="activeDateBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold theme-secondary-badge">
+              <span>Aktif:</span>
+              <span id="activeDateText"></span>
+            </span>
+            <button id="resetActiveDateToTodayBtn" type="button" class="hidden text-[11px] font-semibold underline theme-primary-text">
+              Kembali ke Hari Ini
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <label for="activeDateInput" class="sr-only">Pilih Tanggal Aktif</label>
+        <input id="activeDateInput" type="date" aria-label="Pilih tanggal aktif" title="Pilih Tanggal Aktif"
+          class="px-3 py-2 rounded-xl theme-surface border border-sand dark:border-stone-800 text-xs font-semibold text-ink-700 dark:text-stone-200 focus:outline-none focus:ring-2 focus:ring-sage-500/40" />
+
+        <label for="colorPaletteSelect" class="sr-only">Pilih Tema Warna</label>
+        <select id="colorPaletteSelect" aria-label="Pilih Tema Warna" title="Tema Warna"
+          class="px-3 py-2 rounded-xl theme-surface border border-sand dark:border-stone-800 text-xs font-semibold text-ink-700 dark:text-stone-200 focus:outline-none focus:ring-2 focus:ring-sage-500/40">
+          <option value="sage-terracotta">Sage &amp; Terracotta</option>
+          <option value="ocean-mist">Ocean Mist</option>
+          <option value="lavender-dusk">Lavender Dusk</option>
+          <option value="forest-moss">Forest Moss</option>
+        </select>
+
+        <button id="themeToggleBtn" type="button" aria-label="Ganti mode terang atau gelap" title="Mode Terang / Gelap"
+          class="inline-flex items-center justify-center p-2.5 rounded-xl theme-surface border border-sand dark:border-stone-800 text-ink-700 dark:text-stone-200 hover:opacity-90 transition">
+          <svg id="sunIcon" class="w-4 h-4 hidden theme-secondary-text" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <svg id="moonIcon" class="w-4 h-4 theme-primary-text" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        </button>
+
+        <button id="openDataModalBtn" type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl theme-surface border border-sand dark:border-stone-800 text-ink-700 dark:text-stone-200 hover:opacity-90 text-xs sm:text-sm font-semibold transition">
+          <svg class="w-4 h-4 theme-primary-text" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4" />
+          </svg>
+          <span>Data</span>
+        </button>
+
+        <button id="openAddHabitBtn" type="button"
+          class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl theme-primary-bg text-white text-xs sm:text-sm font-semibold transition shadow-xs">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          <span>+ Kebiasaan</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 2. PANEL TAMAN TUMBUH (4 TAHAP SVG RINGAN + SAKLAR TANAMAN / EKSPRESI) -->
+    <section aria-label="Taman Tumbuh" class="theme-surface rounded-3xl border border-sand dark:border-stone-800 p-4 sm:p-5 mb-5 shadow-xs">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+          <div id="growthArtworkBox" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl theme-subtle border border-sand dark:border-stone-700 flex items-center justify-center shrink-0">
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full theme-soft-badge">
+                Taman Tumbuh
+              </span>
+              <span id="growthStageTag" class="text-xs font-bold theme-secondary-text"></span>
+            </div>
+            <h2 id="growthStageHeading" class="text-base sm:text-lg font-bold mt-1"></h2>
+            <p id="growthStageCaption" class="text-xs sm:text-sm text-ink-500 dark:text-stone-400 mt-0.5"></p>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between sm:justify-end gap-2 pt-3 sm:pt-0 border-t sm:border-t-0 border-sand dark:border-stone-800">
+          <span class="text-xs text-ink-500 dark:text-stone-400 sm:hidden">Mode Visual:</span>
+          <div class="inline-flex theme-subtle p-1 rounded-xl">
+            <button id="modePlantBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition">
+              Tanaman
+            </button>
+            <button id="modeExpressionBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition">
+              Ekspresi
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. EMPAT KARTU METRIK RINGKASAN -->
+    <section aria-label="Ringkasan Metrik" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
+      <div class="theme-surface rounded-2xl border border-sand dark:border-stone-800 p-4 shadow-xs">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-ink-500 dark:text-stone-400">Penyelesaian Bulan Ini</p>
+        <p id="metricMonthProgress" class="text-2xl sm:text-3xl font-extrabold mt-1.5 theme-primary-text">0%</p>
+        <div class="w-full h-1.5 theme-subtle rounded-full mt-2.5 overflow-hidden">
+          <div id="metricMonthBar" class="h-full theme-primary-bg rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="theme-surface rounded-2xl border border-sand dark:border-stone-800 p-4 shadow-xs">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-ink-500 dark:text-stone-400">Runtun Aktif (Streak)</p>
+        <div class="flex items-baseline gap-1.5 mt-1.5">
+          <span id="metricActiveStreak" class="text-2xl sm:text-3xl font-extrabold theme-secondary-text">0</span>
+          <span class="text-xs font-medium text-ink-500 dark:text-stone-400">hari</span>
+        </div>
+        <p class="text-xs text-ink-500 dark:text-stone-400 mt-2">Izin/Sakit tidak memutus runtun</p>
+      </div>
+
+      <div class="theme-surface rounded-2xl border border-sand dark:border-stone-800 p-4 shadow-xs">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-ink-500 dark:text-stone-400">Total Selesai</p>
+        <div class="flex items-baseline gap-1.5 mt-1.5">
+          <span id="metricMonthCompleted" class="text-2xl sm:text-3xl font-extrabold">0</span>
+          <span class="text-xs font-medium text-ink-500 dark:text-stone-400">kali</span>
+        </div>
+        <p id="metricExcusedSub" class="text-xs text-ink-500 dark:text-stone-400 mt-2">0 Izin/Sakit bulan ini</p>
+      </div>
+
+      <div class="theme-surface rounded-2xl border border-sand dark:border-stone-800 p-4 shadow-xs">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-ink-500 dark:text-stone-400">Kebiasaan Aktif</p>
+        <div class="flex items-baseline gap-1.5 mt-1.5">
+          <span id="metricActiveHabits" class="text-2xl sm:text-3xl font-extrabold">0</span>
+          <span class="text-xs font-medium text-ink-500 dark:text-stone-400">item</span>
+        </div>
+        <p class="text-xs text-ink-500 dark:text-stone-400 mt-2">Tersimpan di perangkat ini</p>
+      </div>
+    </section>
+
+    <!-- 4. NAVIGASI 3 TAB UTAMA & KONTROL BULAN -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+      <div role="tablist" aria-label="Navigasi Utama" class="inline-flex theme-subtle p-1 rounded-2xl w-full sm:w-auto">
+        <button id="tabBtnToday" data-tab="today" type="button" role="tab" aria-selected="true"
+          class="main-tab-btn flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition">
+          Hari Ini
+        </button>
+        <button id="tabBtnMatrix" data-tab="matrix" type="button" role="tab" aria-selected="false"
+          class="main-tab-btn flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition">
+          Matriks Bulanan
+        </button>
+        <button id="tabBtnCharts" data-tab="charts" type="button" role="tab" aria-selected="false"
+          class="main-tab-btn flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition">
+          Grafik
+        </button>
+      </div>
+
+      <div class="flex items-center justify-between sm:justify-end gap-2">
+        <button id="jumpCurrentMonthBtn" type="button"
+          class="px-3 py-2 rounded-xl theme-soft-badge hover:opacity-90 text-xs font-semibold transition">
+          Bulan Ini
+        </button>
+        <input id="monthPickerInput" type="month" aria-label="Pilih bulan dan tahun"
+          class="px-3 py-2 rounded-xl theme-surface border border-sand dark:border-stone-800 text-xs sm:text-sm font-semibold text-ink-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-sage-500/40" />
+      </div>
+    </div>
+
+    <!-- PANEL TAB 1: HARI INI -->
+    <section id="panelToday" aria-labelledby="tabBtnToday" class="space-y-5">
+      <div class="theme-surface rounded-3xl border border-sand dark:border-stone-800 p-4 sm:p-6 shadow-xs">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-4 border-b border-sand dark:border-stone-800">
+          <div>
+            <h2 id="todaySectionHeading" class="text-base sm:text-lg font-bold">Daftar Kebiasaan</h2>
+            <p id="todaySummarySubtext" class="text-xs sm:text-sm text-ink-500 dark:text-stone-400">0 dari 0 kebiasaan selesai</p>
+          </div>
+          <div class="flex items-center gap-2 text-[11px] text-ink-500 dark:text-stone-400 flex-wrap">
+            <span class="px-2 py-0.5 rounded-md bg-sage-100 text-sage-700 dark:bg-sage-700/30 dark:text-sage-200 font-semibold">Selesai</span>
+            <span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200 font-semibold">Izin / Sakit</span>
+            <span class="px-2 py-0.5 rounded-md bg-terracotta-100 text-terracotta-600 dark:bg-terracotta-600/30 dark:text-terracotta-100 font-semibold">Absen / Terlewat</span>
+          </div>
+        </div>
+
+        <!-- Pencarian & Filter Kategori -->
+        <div class="flex flex-col sm:flex-row gap-3 mb-4">
+          <div class="relative flex-1">
+            <input id="searchHabitInput" type="search" placeholder="Cari kebiasaan..."
+              class="w-full px-3.5 py-2.5 rounded-xl theme-subtle border border-sand dark:border-stone-700 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-sage-500/40" />
+          </div>
+          <div id="categoryFilterBar" class="flex items-center gap-1.5 overflow-x-auto custom-scroll pb-1 sm:pb-0">
+          </div>
+        </div>
+
+        <!-- Daftar Kartu Kebiasaan -->
+        <div id="todayHabitsContainer" class="space-y-2.5">
+        </div>
+      </div>
+
+      <!-- Catatan Refleksi Harian (Auto-save) -->
+      <div class="theme-surface rounded-3xl border border-sand dark:border-stone-800 p-4 sm:p-6 shadow-xs">
+        <div class="flex items-center justify-between gap-2 mb-2.5">
+          <label for="dailyNoteTextarea" class="text-sm sm:text-base font-bold">Catatan &amp; Refleksi Harian</label>
+          <span id="dailyNoteStatus" class="text-xs font-semibold theme-primary-text">Tersimpan otomatis</span>
+        </div>
+        <textarea id="dailyNoteTextarea" rows="3" placeholder="Tulis catatan singkat, evaluasi, atau hal penting untuk tanggal aktif..."
+          class="w-full px-3.5 py-2.5 rounded-2xl theme-subtle border border-sand dark:border-stone-700 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-sage-500/40 resize-y"></textarea>
+      </div>
+    </section>
+
+    <!-- PANEL TAB 2: MATRIKS BULANAN -->
+    <section id="panelMatrix" aria-labelledby="tabBtnMatrix" class="hidden space-y-5">
+      <div class="theme-surface rounded-3xl border border-sand dark:border-stone-800 p-4 sm:p-6 shadow-xs">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 id="matrixTitle" class="text-base sm:text-lg font-bold">Matriks Bulanan</h2>
+            <p class="text-xs sm:text-sm text-ink-500 dark:text-stone-400">
+              Klik sel tanggal untuk mengubah status (Selesai → Izin / Sakit → Absen → Kosong). Status Izin / Sakit tidak dihitung sebagai kegagalan.
+            </p>
+          </div>
+          <div class="flex items-center gap-3 text-[11px] text-ink-500 dark:text-stone-400 flex-wrap">
+            <span class="inline-flex items-center gap-1">
+              <span class="w-3 h-3 rounded-sm theme-primary-bg inline-block"></span>
+              Selesai
+            </span>
+            <span class="inline-flex items-center gap-1">
+              <span class="w-3 h-3 rounded-sm bg-amber-400 inline-block"></span>
+              Izin / Sakit
+            </span>
+            <span class="inline-flex items-center gap-1">
+              <span class="w-3 h-3 rounded-sm bg-terracotta-500 inline-block"></span>
+              Absen / Terlewat
+            </span>
+            <span class="inline-flex items-center gap-1">
+              <span class="w-3 h-3 rounded-sm bg-terracotta-100 dark:bg-terracotta-600/30 border border-terracotta-500/30 inline-block"></span>
+              Akhir Pekan
+            </span>
+          </div>
+        </div>
+
+        <div id="matrixTableWrapper" class="overflow-x-auto custom-scroll rounded-2xl border border-sand dark:border-stone-800">
+          <table class="w-full border-collapse text-left min-w-[680px]">
+            <thead id="matrixThead"></thead>
+            <tbody id="matrixTbody"></tbody>
+            <tfoot id="matrixTfoot"></tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL TAB 3: GRAFIK -->
+    <section id="panelCharts" aria-labelledby="tabBtnCharts" class="hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <!-- Grafik Bulat (Donut) -->
+        <div class="theme-surface rounded-3xl border border-sand dark:border-stone-800 p-4 sm:p-6 shadow-xs">
+          <h2 class="text-base font-bold mb-1">Grafik Bulat</h2>
+          <p class="text-xs text-ink-500 dark:text-stone-400 mb-4">Selesai, Izin / Sakit, dan Sisa / Absen bulan terpilih</p>
+          <div class="relative h-56 flex items-center justify-center">
+            <canvas id="donutProgressCanvas"></canvas>
+            <div id="donutCenterReadout" class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+              <span id="donutPctText" class="text-2xl font-extrabold">0%</span>
+              <span class="text-[11px] font-medium text-ink-500 dark:text-stone-400">Selesai</span>
+            </div>
+          </div>
+          <div id="donutProgressFallback" class="hidden py-3 flex flex-col items-center justify-center"></div>
+          <p id="donutBreakdownCaption" class="text-xs text-center text-ink-500 dark:text-stone-400 mt-3"></p>
+        </div>
+
+        <!-- Grafik Tren Harian -->
+        <div class="theme-surface rounded-3xl border border-sand dark:border-stone-800 p-4 sm:p-6 shadow-xs">
+          <h2 class="text-base font-bold mb-1">Grafik Tren Harian</h2>
+          <p class="text-xs text-ink-500 dark:text-stone-400 mb-4">Persentase penyelesaian harian pada bulan terpilih</p>
+          <div class="relative h-60">
+            <canvas id="dailyTrendCanvas"></canvas>
+          </div>
+          <div id="dailyTrendFallback" class="hidden space-y-2 max-h-60 overflow-y-auto custom-scroll pr-1"></div>
+        </div>
+
+        <!-- Ringkasan per Kategori & Kebiasaan -->
+        <div class="theme-surface rounded-3xl border border-sand dark:border-stone-800 p-4 sm:p-6 shadow-xs">
+          <h2 class="text-base font-bold mb-1">Ringkasan per Kategori &amp; Kebiasaan</h2>
+          <p class="text-xs text-ink-500 dark:text-stone-400 mb-4">Capaian kebiasaan &amp; rata-rata per kategori</p>
+          <div class="relative h-40">
+            <canvas id="habitBreakdownCanvas"></canvas>
+          </div>
+          <div id="habitBreakdownFallback" class="hidden space-y-2 max-h-40 overflow-y-auto custom-scroll pr-1"></div>
+          <div id="categorySummaryList" class="mt-4 pt-3 border-t border-sand dark:border-stone-800 space-y-2 text-xs"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODAL TAMBAH / EDIT KEBIASAAN -->
+  <div id="habitModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/50" role="dialog" aria-modal="true" aria-labelledby="habitModalTitle">
+    <div class="theme-surface rounded-3xl border border-sand dark:border-stone-800 w-full max-w-md p-5 sm:p-6 shadow-xl max-h-[90vh] overflow-y-auto custom-scroll">
+      <div class="flex items-center justify-between gap-2 mb-4">
+        <h2 id="habitModalTitle" class="text-lg font-bold">Tambah Kebiasaan</h2>
+        <button id="closeHabitModalBtn" type="button" aria-label="Tutup modal kebiasaan"
+          class="p-1.5 rounded-xl text-ink-500 hover:bg-sand dark:hover:bg-stone-800 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="habitForm" class="space-y-4">
+        <input id="habitEditIdInput" type="hidden" />
+
+        <div>
+          <label for="habitNameInput" class="block text-xs font-semibold mb-1.5">Nama Kebiasaan</label>
+          <input id="habitNameInput" type="text" required maxlength="80" placeholder="Contoh: Minum Air Putih atau Baca Buku"
+            class="w-full px-3.5 py-2.5 rounded-xl theme-subtle border border-sand dark:border-stone-700 text-sm focus:outline-none focus:ring-2 focus:ring-sage-500/40" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="habitCategorySelect" class="block text-xs font-semibold mb-1.5">Kategori</label>
+            <select id="habitCategorySelect"
+              class="w-full px-3.5 py-2.5 rounded-xl theme-subtle border border-sand dark:border-stone-700 text-sm focus:outline-none focus:ring-2 focus:ring-sage-500/40">
+              <option value="Kesehatan">Kesehatan</option>
+              <option value="Belajar">Belajar</option>
+              <option value="Ibadah">Ibadah</option>
+              <option value="Pribadi">Pribadi</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="habitTypeSelect" class="block text-xs font-semibold mb-1.5">Tipe Pelacakan</label>
+            <select id="habitTypeSelect"
+              class="w-full px-3.5 py-2.5 rounded-xl theme-subtle border border-sand dark:border-stone-700 text-sm focus:outline-none focus:ring-2 focus:ring-sage-500/40">
+              <option value="check">Ceklis Harian (check)</option>
+              <option value="counter">Target Hitungan (counter)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="counterGoalRow" class="hidden grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-2xl theme-subtle border border-sand dark:border-stone-700">
+          <div>
+            <label for="habitDailyGoalInput" class="block text-xs font-semibold mb-1">Target Hitungan / Hari</label>
+            <input id="habitDailyGoalInput" type="number" min="1" max="999" value="8"
+              class="w-full px-3 py-2 rounded-xl theme-surface border border-sand dark:border-stone-700 text-sm focus:outline-none focus:ring-2 focus:ring-sage-500/40" />
+          </div>
+          <div>
+            <label for="habitUnitInput" class="block text-xs font-semibold mb-1">Satuan</label>
+            <input id="habitUnitInput" type="text" maxlength="20" placeholder="gelas, menit, halaman"
+              class="w-full px-3 py-2 rounded-xl theme-surface border border-sand dark:border-stone-700 text-sm focus:outline-none focus:ring-2 focus:ring-sage-500/40" />
+          </div>
+        </div>
+
+        <div>
+          <label for="habitWeeklyTargetSelect" class="block text-xs font-semibold mb-1.5">Target Hari / Minggu (1–7)</label>
+          <select id="habitWeeklyTargetSelect"
+            class="w-full px-3.5 py-2.5 rounded-xl theme-subtle border border-sand dark:border-stone-700 text-sm focus:outline-none focus:ring-2 focus:ring-sage-500/40">
+            <option value="1">1 hari / minggu</option>
+            <option value="2">2 hari / minggu</option>
+            <option value="3">3 hari / minggu</option>
+            <option value="4">4 hari / minggu</option>
+            <option value="5">5 hari / minggu</option>
+            <option value="6">6 hari / minggu</option>
+            <option value="7" selected>7 hari / minggu (Setiap hari)</option>
+          </select>
+        </div>
+
+        <div>
+          <span class="block text-xs font-semibold mb-2">Warna Aksen</span>
+          <div id="habitColorChoices" class="flex items-center gap-2.5 flex-wrap">
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-3 border-t border-sand dark:border-stone-800">
+          <button id="cancelHabitModalBtn" type="button"
+            class="px-4 py-2.5 rounded-xl theme-subtle text-ink-700 dark:text-stone-200 text-xs sm:text-sm font-semibold hover:opacity-90 transition">
+            Batal
+          </button>
+          <button type="submit"
+            class="px-5 py-2.5 rounded-xl theme-primary-bg text-white text-xs sm:text-sm font-semibold transition">
+            Simpan Kebiasaan
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL DATA (BACKUP/RESTORE JSON, EKSPOR CSV, RESET DATA BAWAAN) -->
+  <div id="dataModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/50" role="dialog" aria-modal="true" aria-labelledby="dataModalTitle">
+    <div class="theme-surface rounded-3xl border border-sand dark:border-stone-800 w-full max-w-md p-5 sm:p-6 shadow-xl">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <h2 id="dataModalTitle" class="text-lg font-bold">Manajemen Data</h2>
+        <button id="closeDataModalBtn" type="button" aria-label="Tutup modal data"
+          class="p-1.5 rounded-xl text-ink-500 hover:bg-sand dark:hover:bg-stone-800 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <p class="text-xs sm:text-sm text-ink-500 dark:text-stone-400 mb-4">
+        Data tersimpan otomatis di localStorage browser Anda. Anda dapat mencadangkan, memulihkan, atau mengekspor rekap bulanan.
+      </p>
+
+      <div class="space-y-2.5">
+        <button id="exportJsonBtn" type="button"
+          class="w-full flex items-center justify-between px-4 py-3 rounded-2xl theme-soft-badge hover:opacity-90 text-sm font-semibold transition">
+          <span>Backup JSON (Unduh Cadangan)</span>
+          <span class="text-xs font-bold">.JSON</span>
+        </button>
+
+        <label class="w-full flex items-center justify-between px-4 py-3 rounded-2xl theme-subtle hover:opacity-90 text-sm font-semibold cursor-pointer transition">
+          <span>Restore JSON (Pulihkan Data)</span>
+          <span class="text-xs font-bold text-ink-500 dark:text-stone-400">PILIH FILE</span>
+          <input id="importJsonInput" type="file" accept="application/json,.json" class="hidden" />
+        </label>
+
+        <button id="exportCsvBtn" type="button"
+          class="w-full flex items-center justify-between px-4 py-3 rounded-2xl theme-subtle border border-sand dark:border-stone-700 hover:opacity-90 text-sm font-semibold transition">
+          <span>Ekspor CSV (Rekap Bulan Terpilih)</span>
+          <span class="text-xs font-bold theme-primary-text">.CSV</span>
+        </button>
+
+        <hr class="border-sand dark:border-stone-800 my-2" />
+
+        <button id="resetDefaultDataBtn" type="button"
+          class="w-full flex items-center justify-between px-4 py-3 rounded-2xl theme-secondary-badge hover:opacity-90 text-sm font-semibold transition">
+          <span>Reset ke Data Bawaan</span>
+          <span class="text-xs font-bold">RESET</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFIKASI RINGAN -->
+  <div id="toastBanner" role="status" aria-live="polite"
+    class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-2xl bg-ink-900 dark:bg-stone-100 text-white dark:text-stone-900 text-xs sm:text-sm font-semibold shadow-lg">
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Kunci penyimpanan localStorage
+      const STORAGE_KEY = 'ruang_kebiasaan_pro_growth_v2';
+      const THEME_KEY = 'ruang_kebiasaan_pro_growth_theme_v2';
+      const PALETTE_KEY = 'ruang_kebiasaan_pro_growth_palette_v2';
+
+      const CATEGORIES = ['Semua', 'Kesehatan', 'Belajar', 'Ibadah', 'Pribadi'];
+      const ACCENT_COLORS = ['#5C8768', '#C86D51', '#5E83A6', '#9A7B5B', '#7D6FA3'];
+
+      // 4 Palet Warna yang tersimpan di localStorage
+      const COLOR_PALETTES = {
+        'sage-terracotta': {
+          label: 'Sage & Terracotta',
+          bgApp: '#FAF7F2',
+          bgSurface: '#FFFFFF',
+          bgSubtle: '#EFE9DE',
+          primary: '#5C8768',
+          primaryHover: '#476C51',
+          softBg: '#E5EFE7',
+          softBgDark: 'rgba(92, 135, 104, 0.24)',
+          softText: '#35523D',
+          softTextDark: '#CBE0CF',
+          secondary: '#C86D51',
+          secondarySoft: '#FADFD5',
+          secondarySoftDark: 'rgba(200, 109, 81, 0.25)'
+        },
+        'ocean-mist': {
+          label: 'Ocean Mist',
+          bgApp: '#F2F7F9',
+          bgSurface: '#FFFFFF',
+          bgSubtle: '#E1ECF0',
+          primary: '#3B7A8C',
+          primaryHover: '#2D6170',
+          softBg: '#DDF0F5',
+          softBgDark: 'rgba(59, 122, 140, 0.26)',
+          softText: '#224C59',
+          softTextDark: '#BCE3EE',
+          secondary: '#D47A5A',
+          secondarySoft: '#FCE3DA',
+          secondarySoftDark: 'rgba(212, 122, 90, 0.25)'
+        },
+        'lavender-dusk': {
+          label: 'Lavender Dusk',
+          bgApp: '#F7F5FA',
+          bgSurface: '#FFFFFF',
+          bgSubtle: '#EAE5F2',
+          primary: '#7A68A6',
+          primaryHover: '#61518A',
+          softBg: '#ECE7F7',
+          softBgDark: 'rgba(122, 104, 166, 0.26)',
+          softText: '#47396B',
+          softTextDark: '#DCD4F2',
+          secondary: '#D48C46',
+          secondarySoft: '#FCE8D4',
+          secondarySoftDark: 'rgba(212, 140, 70, 0.25)'
+        },
+        'forest-moss': {
+          label: 'Forest Moss',
+          bgApp: '#F4F7F4',
+          bgSurface: '#FFFFFF',
+          bgSubtle: '#E3EAE3',
+          primary: '#4F7759',
+          primaryHover: '#3D5E46',
+          softBg: '#E1EDE3',
+          softBgDark: 'rgba(79, 119, 89, 0.26)',
+          softText: '#2B4732',
+          softTextDark: '#C4DEC9',
+          secondary: '#C98A4B',
+          secondarySoft: '#FBE8D5',
+          secondarySoftDark: 'rgba(201, 138, 75, 0.25)'
+        }
+      };
+
+      const HARI_ID = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+      const BULAN_ID = [
+        'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+        'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+      ];
+
+      // Tanggal lokal hari ini (tanpa pergeseran zona waktu UTC)
+      const now = new Date();
+      const TODAY_YEAR = now.getFullYear();
+      const TODAY_MONTH = now.getMonth(); // 0..11
+      const TODAY_DAY = now.getDate();    // 1..31
+
+      function makeDateKey(y, m0, d) {
+        return `${String(y).padStart(4, '0')}-${String(m0 + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      }
+
+      function parseDateKey(dk) {
+        if (!dk || !/^\d{4}-\d{2}-\d{2}$/.test(dk)) {
+          return { year: TODAY_YEAR, month: TODAY_MONTH, day: TODAY_DAY };
+        }
+        const parts = dk.split('-').map(Number);
+        const dt = new Date(parts[0], parts[1] - 1, parts[2]);
+        if (Number.isNaN(dt.getTime())) {
+          return { year: TODAY_YEAR, month: TODAY_MONTH, day: TODAY_DAY };
+        }
+        return { year: dt.getFullYear(), month: dt.getMonth(), day: dt.getDate() };
+      }
+
+      function getTodayKey() {
+        return makeDateKey(TODAY_YEAR, TODAY_MONTH, TODAY_DAY);
+      }
+
+      function formatIndonesianFullDate(y, m0, d) {
+        const dt = new Date(y, m0, d);
+        if (Number.isNaN(dt.getTime())) return `${d} ${BULAN_ID[m0] || ''} ${y}`.trim();
+        return `${HARI_ID[dt.getDay()]}, ${d} ${BULAN_ID[m0]} ${y}`;
+      }
+
+      function getDaysInMonth(y, m0) {
+        return new Date(y, m0 + 1, 0).getDate();
+      }
+
+      // Data awal saat kunjungan pertama bila localStorage kosong
+      function buildDefaultData() {
+        const habits = [
+          {
+            id: 'habit_water',
+            name: 'Minum Air Putih',
+            category: 'Kesehatan',
+            type: 'counter',
+            dailyGoal: 8,
+            unit: 'gelas',
+            weeklyTarget: 7,
+            color: '#5C8768'
+          },
+          {
+            id: 'habit_read',
+            name: 'Membaca Buku',
+            category: 'Belajar',
+            type: 'counter',
+            dailyGoal: 15,
+            unit: 'halaman',
+            weeklyTarget: 5,
+            color: '#5E83A6'
+          },
+          {
+            id: 'habit_worship',
+            name: 'Ibadah & Refleksi Pagi',
+            category: 'Ibadah',
+            type: 'check',
+            dailyGoal: 1,
+            unit: '',
+            weeklyTarget: 7,
+            color: '#C86D51'
+          },
+          {
+            id: 'habit_walk',
+            name: 'Jalan Pagi & Peregangan',
+            category: 'Pribadi',
+            type: 'check',
+            dailyGoal: 1,
+            unit: '',
+            weeklyTarget: 5,
+            color: '#7D6FA3'
+          }
+        ];
+
+        const logs = {};
+        const statuses = {};
+        const maxDay = Math.min(TODAY_DAY, getDaysInMonth(TODAY_YEAR, TODAY_MONTH));
+        const startDay = Math.max(1, maxDay - 5);
+
+        for (let d = startDay; d <= maxDay; d++) {
+          const dk = makeDateKey(TODAY_YEAR, TODAY_MONTH, d);
+          const isLast = d === maxDay;
+          logs[dk] = {
+            habit_water: isLast ? 6 : 8,
+            habit_read: d % 2 === 0 ? 15 : 6,
+            habit_worship: isLast ? 0 : 1,
+            habit_walk: d % 2 === 1 ? 1 : 0
+          };
+          statuses[dk] = {
+            habit_water: isLast ? 'none' : 'done',
+            habit_read: d % 2 === 0 ? 'done' : 'none',
+            habit_worship: isLast ? 'none' : 'done',
+            habit_walk: d % 2 === 1 ? 'done' : (d === maxDay - 2 ? 'excused' : 'none')
+          };
+        }
+
+        const notes = {
+          [getTodayKey()]: 'Jaga ritme harian dengan tenang; bila kurang fit gunakan status Izin / Sakit agar runtun tetap terjaga.'
+        };
+
+        return {
+          growthMode: 'plant',
+          habits,
+          logs,
+          statuses,
+          notes
+        };
+      }
+
+      let state = buildDefaultData();
+      let activeDateKey = getTodayKey();
+      let selectedYear = TODAY_YEAR;
+      let selectedMonth = TODAY_MONTH; // 0..11
+      let activeTab = 'today';
+      let activeCategory = 'Semua';
+      let searchKeyword = '';
+      let activePaletteKey = 'sage-terracotta';
+      let modalAccentColor = ACCENT_COLORS[0];
+      let toastTimer = null;
+
+      // Referensi instance Chart.js (dibersihkan saat berpindah tab)
+      let donutChartInstance = null;
+      let trendChartInstance = null;
+      let breakdownChartInstance = null;
+
+      function showToast(message) {
+        const toast = document.getElementById('toastBanner');
+        if (!toast) return;
+        toast.textContent = message;
+        toast.classList.remove('hidden');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.add('hidden');
+        }, 2400);
+      }
+
+      function saveToStorage() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          showToast('Gagal menyimpan data ke penyimpanan lokal.');
+        }
+      }
+
+      function applyColorPalette(paletteKey) {
+        const validKey = Object.prototype.hasOwnProperty.call(COLOR_PALETTES, paletteKey)
+          ? paletteKey
+          : 'sage-terracotta';
+        activePaletteKey = validKey;
+        const pal = COLOR_PALETTES[validKey];
+        const isDark = document.documentElement.classList.contains('dark');
+        const root = document.documentElement.style;
+
+        root.setProperty('--bg-app', isDark ? '#0C0A09' : pal.bgApp);
+        root.setProperty('--bg-surface', isDark ? '#1C1917' : pal.bgSurface);
+        root.setProperty('--bg-subtle', isDark ? '#292524' : pal.bgSubtle);
+        root.setProperty('--accent-primary', pal.primary);
+        root.setProperty('--accent-primary-hover', pal.primaryHover);
+        root.setProperty('--accent-soft', isDark ? pal.softBgDark : pal.softBg);
+        root.setProperty('--accent-soft-text', isDark ? pal.softTextDark : pal.softText);
+        root.setProperty('--accent-secondary', pal.secondary);
+        root.setProperty('--accent-secondary-soft', isDark ? pal.secondarySoftDark : pal.secondarySoft);
+
+        const selectEl = document.getElementById('colorPaletteSelect');
+        if (selectEl && selectEl.value !== validKey) {
+          selectEl.value = validKey;
+        }
+
+        try {
+          localStorage.setItem(PALETTE_KEY, validKey);
+        } catch (e) {
+          // Abaikan error penyimpanan palet
+        }
+      }
+
+      function initPalette() {
+        try {
+          const saved = localStorage.getItem(PALETTE_KEY);
+          applyColorPalette(saved || 'sage-terracotta');
+        } catch (e) {
+          applyColorPalette('sage-terracotta');
+        }
+      }
+
+      function applyTheme(isDark) {
+        document.documentElement.classList.toggle('dark', Boolean(isDark));
+        applyColorPalette(activePaletteKey);
+        const sun = document.getElementById('sunIcon');
+        const moon = document.getElementById('moonIcon');
+        if (sun && moon) {
+          sun.classList.toggle('hidden', !isDark);
+          moon.classList.toggle('hidden', isDark);
+        }
+        try {
+          localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+        } catch (e) {
+          // Abaikan error penyimpanan tema
+        }
+        if (activeTab === 'charts') {
+          renderChartsTab(computeSelectedMonthSummary());
+        }
+      }
+
+      function initTheme() {
+        try {
+          const saved = localStorage.getItem(THEME_KEY);
+          if (saved === 'dark') {
+            applyTheme(true);
+            return;
+          }
+          if (saved === 'light') {
+            applyTheme(false);
+            return;
+          }
+        } catch (e) {
+          // Abaikan
+        }
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        applyTheme(prefersDark);
+      }
+
+      function normalizeImportedState(incoming) {
+        return {
+          growthMode: incoming && incoming.growthMode === 'expression' ? 'expression' : 'plant',
+          habits: Array.isArray(incoming && incoming.habits)
+            ? incoming.habits.map(h => ({
+                id: String(h.id || ('h_' + Math.random().toString(36).slice(2, 9))),
+                name: String(h.name || 'Kebiasaan'),
+                category: CATEGORIES.includes(h.category) && h.category !== 'Semua' ? h.category : 'Pribadi',
+                type: h.type === 'counter' ? 'counter' : 'check',
+                dailyGoal: Math.max(1, parseInt(h.dailyGoal, 10) || 1),
+                unit: String(h.unit || ''),
+                weeklyTarget: Math.min(7, Math.max(1, parseInt(h.weeklyTarget, 10) || 7)),
+                color: ACCENT_COLORS.includes(h.color) ? h.color : ACCENT_COLORS[0]
+              }))
+            : [],
+          logs: incoming && incoming.logs && typeof incoming.logs === 'object' ? incoming.logs : {},
+          statuses: incoming && incoming.statuses && typeof incoming.statuses === 'object' ? incoming.statuses : {},
+          notes: incoming && incoming.notes && typeof incoming.notes === 'object' ? incoming.notes : {}
+        };
+      }
+
+      function loadFromStorage() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            state = buildDefaultData();
+            saveToStorage();
+            return;
+          }
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.habits)) {
+            state = buildDefaultData();
+            saveToStorage();
+            return;
+          }
+          state = normalizeImportedState(parsed);
+        } catch (err) {
+          state = buildDefaultData();
+          saveToStorage();
+        }
+      }
+
+      // Manajemen nilai hitungan & status per kebiasaan per tanggal
+      function getLogValue(habitId, dateKey) {
+        const dayObj = state.logs[dateKey];
+        if (!dayObj || typeof dayObj[habitId] !== 'number') return 0;
+        return Math.max(0, dayObj[habitId]);
+      }
+
+      function setLogValue(habitId, dateKey, val) {
+        const cleanVal = Math.max(0, parseInt(val, 10) || 0);
+        if (!state.logs[dateKey]) {
+          state.logs[dateKey] = {};
+        }
+        if (cleanVal === 0) {
+          delete state.logs[dateKey][habitId];
+          if (Object.keys(state.logs[dateKey]).length === 0) {
+            delete state.logs[dateKey];
+          }
+        } else {
+          state.logs[dateKey][habitId] = cleanVal;
+        }
+      }
+
+      function getExplicitStatus(habitId, dateKey) {
+        const st = state.statuses && state.statuses[dateKey] && state.statuses[dateKey][habitId];
+        if (st === 'done' || st === 'excused' || st === 'absent') return st;
+        return null;
+      }
+
+      function setExplicitStatus(habitId, dateKey, statusVal) {
+        if (!state.statuses) state.statuses = {};
+        if (statusVal !== 'done' && statusVal !== 'excused' && statusVal !== 'absent') {
+          if (state.statuses[dateKey]) {
+            delete state.statuses[dateKey][habitId];
+            if (Object.keys(state.statuses[dateKey]).length === 0) {
+              delete state.statuses[dateKey];
+            }
+          }
+          return;
+        }
+        if (!state.statuses[dateKey]) {
+          state.statuses[dateKey] = {};
+        }
+        state.statuses[dateKey][habitId] = statusVal;
+      }
+
+      // Mengembalikan status efektif: 'done' | 'excused' | 'absent' | 'none'
+      function getEffectiveDayStatus(habit, dateKey) {
+        const exp = getExplicitStatus(habit.id, dateKey);
+        if (exp === 'excused') return 'excused';
+        if (exp === 'absent') return 'absent';
+        if (exp === 'done') return 'done';
+
+        const val = getLogValue(habit.id, dateKey);
+        if (habit.type === 'counter') {
+          return val >= Math.max(1, habit.dailyGoal || 1) ? 'done' : 'none';
+        }
+        return val >= 1 ? 'done' : 'none';
+      }
+
+      function applyDayStatus(habit, dateKey, targetStatus) {
+        const goal = Math.max(1, habit.dailyGoal || 1);
+        if (targetStatus === 'done') {
+          setExplicitStatus(habit.id, dateKey, 'done');
+          if (habit.type === 'counter') {
+            if (getLogValue(habit.id, dateKey) < goal) {
+              setLogValue(habit.id, dateKey, goal);
+            }
+          } else {
+            setLogValue(habit.id, dateKey, 1);
+          }
+        } else if (targetStatus === 'excused') {
+          setExplicitStatus(habit.id, dateKey, 'excused');
+          if (habit.type !== 'counter' || getLogValue(habit.id, dateKey) >= goal) {
+            setLogValue(habit.id, dateKey, 0);
+          }
+        } else if (targetStatus === 'absent') {
+          setExplicitStatus(habit.id, dateKey, 'absent');
+          setLogValue(habit.id, dateKey, 0);
+        } else {
+          setExplicitStatus(habit.id, dateKey, null);
+          setLogValue(habit.id, dateKey, 0);
+        }
+      }
+
+      function cycleDayStatus(habit, dateKey) {
+        const cur = getEffectiveDayStatus(habit, dateKey);
+        const order = ['none', 'done', 'excused', 'absent'];
+        const next = order[(order.indexOf(cur) + 1) % order.length];
+        applyDayStatus(habit, dateKey, next);
+      }
+
+      function isHabitDoneOn(habit, dateKey) {
+        return getEffectiveDayStatus(habit, dateKey) === 'done';
+      }
+
+      function getWeeklyDoneCount(habit, refDateKey = activeDateKey) {
+        const ref = parseDateKey(refDateKey);
+        const base = new Date(ref.year, ref.month, ref.day);
+        const mondayOffset = (base.getDay() + 6) % 7;
+        const monday = new Date(ref.year, ref.month, ref.day - mondayOffset);
+        let done = 0;
+        for (let i = 0; i < 7; i++) {
+          const d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
+          const dk = makeDateKey(d.getFullYear(), d.getMonth(), d.getDate());
+          if (isHabitDoneOn(habit, dk)) done++;
+        }
+        return done;
+      }
+
+      function getHabitStreak(habit, refDateKey = activeDateKey) {
+        const ref = parseDateKey(refDateKey);
+        const cursor = new Date(ref.year, ref.month, ref.day);
+        const curKey = makeDateKey(cursor.getFullYear(), cursor.getMonth(), cursor.getDate());
+        const stToday = getEffectiveDayStatus(habit, curKey);
+        if (stToday !== 'done' && stToday !== 'excused') {
+          cursor.setDate(cursor.getDate() - 1);
+        }
+        let streak = 0;
+        for (let i = 0; i < 365; i++) {
+          const dk = makeDateKey(cursor.getFullYear(), cursor.getMonth(), cursor.getDate());
+          const st = getEffectiveDayStatus(habit, dk);
+          if (st === 'done') {
+            streak++;
+            cursor.setDate(cursor.getDate() - 1);
+          } else if (st === 'excused') {
+            // Izin / Sakit netral: tidak menambah maupun memutus runtun aktif
+            cursor.setDate(cursor.getDate() - 1);
+          } else {
+            break;
+          }
+        }
+        return streak;
+      }
+
+      // Runtun aktif keseluruhan: hari 'excused' (Izin/Sakit) netral & tidak memutus streak
+      function computeActiveStreak() {
+        if (state.habits.length === 0) return 0;
+        const ref = parseDateKey(activeDateKey);
+        const cursor = new Date(ref.year, ref.month, ref.day);
+        const startKey = makeDateKey(cursor.getFullYear(), cursor.getMonth(), cursor.getDate());
+        const startStatuses = state.habits.map(h => getEffectiveDayStatus(h, startKey));
+        if (!startStatuses.includes('done') && !startStatuses.includes('excused')) {
+          cursor.setDate(cursor.getDate() - 1);
+        }
+
+        let streak = 0;
+        for (let i = 0; i < 365; i++) {
+          const dk = makeDateKey(cursor.getFullYear(), cursor.getMonth(), cursor.getDate());
+          const dayStatuses = state.habits.map(h => getEffectiveDayStatus(h, dk));
+          const hasDone = dayStatuses.includes('done');
+          const hasExcused = dayStatuses.includes('excused');
+          const hasAbsent = dayStatuses.includes('absent');
+
+          if (hasDone) {
+            streak++;
+            cursor.setDate(cursor.getDate() - 1);
+          } else if (hasExcused && !hasAbsent) {
+            cursor.setDate(cursor.getDate() - 1);
+          } else {
+            break;
+          }
+        }
+        return streak;
+      }
+
+      function computeSelectedMonthSummary() {
+        const daysCount = getDaysInMonth(selectedYear, selectedMonth);
+        const isCurrentMonth = selectedYear === TODAY_YEAR && selectedMonth === TODAY_MONTH;
+        const elapsedDays = isCurrentMonth ? Math.max(1, TODAY_DAY) : daysCount;
+
+        const dailyCounts = Array.from({ length: daysCount }, () => 0);
+        const dailyExcused = Array.from({ length: daysCount }, () => 0);
+        const dailyAbsent = Array.from({ length: daysCount }, () => 0);
+        const dailyPcts = Array.from({ length: daysCount }, () => 0);
+
+        let monthCompleted = 0;
+        let monthExcused = 0;
+        let monthAbsent = 0;
+        let monthNone = 0;
+
+        for (let d = 1; d <= daysCount; d++) {
+          const dk = makeDateKey(selectedYear, selectedMonth, d);
+          let dayDone = 0;
+          let dayExcused = 0;
+          let dayAbsent = 0;
+          let dayNone = 0;
+
+          state.habits.forEach(habit => {
+            const st = getEffectiveDayStatus(habit, dk);
+            if (st === 'done') dayDone++;
+            else if (st === 'excused') dayExcused++;
+            else if (st === 'absent') dayAbsent++;
+            else dayNone++;
+          });
+
+          dailyCounts[d - 1] = dayDone;
+          dailyExcused[d - 1] = dayExcused;
+          dailyAbsent[d - 1] = dayAbsent;
+
+          // Mengecualikan 'Izin / Sakit' dari pembagi penalti kegagalan
+          const effectiveDenom = Math.max(1, state.habits.length - dayExcused);
+          dailyPcts[d - 1] = state.habits.length > 0
+            ? Math.min(100, Math.round((dayDone / effectiveDenom) * 100))
+            : 0;
+
+          if (d <= elapsedDays) {
+            monthCompleted += dayDone;
+            monthExcused += dayExcused;
+            monthAbsent += dayAbsent;
+            monthNone += dayNone;
+          }
+        }
+
+        const totalPossibleSlots = state.habits.length * elapsedDays;
+        const effectiveSlots = Math.max(1, totalPossibleSlots - monthExcused);
+        const monthProgressPct = state.habits.length > 0
+          ? Math.min(100, Math.round((monthCompleted / effectiveSlots) * 100))
+          : 0;
+
+        return {
+          daysCount,
+          elapsedDays,
+          dailyCounts,
+          dailyExcused,
+          dailyAbsent,
+          dailyPcts,
+          monthCompleted,
+          monthExcused,
+          monthAbsent,
+          monthNone,
+          monthProgressPct
+        };
+      }
+
+      // 4 Tahap Visual SVG Ringan (Tahap 1..4)
+      function getGrowthStage(pct) {
+        if (pct >= 75) {
+          return {
+            stage: 4,
+            tag: 'Tahap 4 • Mekar Tenang (75–100%)',
+            heading: 'Mekar Tenang & Puas',
+            caption: 'Langkah konsistenmu berbuah mekar dan terarah bulan ini.'
+          };
+        }
+        if (pct >= 50) {
+          return {
+            stage: 3,
+            tag: 'Tahap 3 • Batang Daun (50–74%)',
+            heading: 'Batang Daun & Semangat',
+            caption: 'Kebiasaan makin kokoh dan tumbuh rimbun hari demi hari.'
+          };
+        }
+        if (pct >= 25) {
+          return {
+            stage: 2,
+            tag: 'Tahap 2 • Tunas (25–49%)',
+            heading: 'Tunas Muda & Fokus',
+            caption: 'Tunas kecil mulai tumbuh dari rutinitas yang dijaga.'
+          };
+        }
+        return {
+          stage: 1,
+          tag: 'Tahap 1 • Benih (0–24%)',
+          heading: 'Benih & Awal Langkah',
+          caption: 'Setiap progres kecil menyirami benih kebiasaan barumu.'
+        };
+      }
+
+      function renderGrowthSvg(stage, mode) {
+        if (mode === 'expression') {
+          if (stage === 4) {
+            return `<svg class="w-12 h-12 theme-primary-text" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="32" cy="32" r="24" class="fill-sage-100 dark:fill-sage-700/30" />
+              <path d="M22 27c1.5-2.5 4.5-2.5 6 0" />
+              <path d="M36 27c1.5-2.5 4.5-2.5 6 0" />
+              <path d="M22 37c2.8 5.5 17.2 5.5 20 0" />
+              <path d="M48 12l2 4 4 2-4 2-2 4-2-4-4-2 4-2z" class="stroke-terracotta-500" />
+            </svg>`;
+          }
+          if (stage === 3) {
+            return `<svg class="w-12 h-12 theme-primary-text" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="32" cy="32" r="24" class="fill-sage-100 dark:fill-sage-700/25" />
+              <circle cx="24" cy="27" r="2.2" fill="currentColor" stroke="none" />
+              <circle cx="40" cy="27" r="2.2" fill="currentColor" stroke="none" />
+              <path d="M24 37c3.5 4 12.5 4 16 0" />
+            </svg>`;
+          }
+          if (stage === 2) {
+            return `<svg class="w-12 h-12 theme-primary-text" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="32" cy="32" r="24" class="fill-cream dark:fill-stone-700/40" />
+              <circle cx="24" cy="28" r="2.2" fill="currentColor" stroke="none" />
+              <circle cx="40" cy="28" r="2.2" fill="currentColor" stroke="none" />
+              <path d="M25 38h14" />
+            </svg>`;
+          }
+          return `<svg class="w-12 h-12 theme-secondary-text" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="32" cy="32" r="24" class="fill-terracotta-50 dark:fill-stone-700/40" />
+            <path d="M21 28h7" />
+            <path d="M36 28h7" />
+            <circle cx="32" cy="39" r="3" />
+          </svg>`;
+        }
+
+        // Mode Tanaman (4 tahap)
+        if (stage === 4) {
+          return `<svg class="w-12 h-12" viewBox="0 0 64 64" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M32 46V18" class="stroke-sage-600 dark:stroke-sage-300" />
+            <path d="M32 34c-7-1-12-5-13-11 6 0 11 4 13 11z" class="stroke-sage-600 dark:stroke-sage-300 fill-sage-100 dark:fill-sage-700/35" />
+            <path d="M32 29c7-1 12-5 13-11-6 0-11 4-13 11z" class="stroke-sage-600 dark:stroke-sage-300 fill-sage-100 dark:fill-sage-700/35" />
+            <circle cx="32" cy="15" r="6" class="stroke-terracotta-500 fill-terracotta-100 dark:fill-terracotta-600/30" />
+            <circle cx="32" cy="15" r="2" class="fill-terracotta-500" stroke="none" />
+            <path d="M20 46h24l-2 9H22l-2-9z" class="stroke-terracotta-600 fill-terracotta-50 dark:fill-stone-700" />
+          </svg>`;
+        }
+        if (stage === 3) {
+          return `<svg class="w-12 h-12" viewBox="0 0 64 64" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M32 46V21" class="stroke-sage-600 dark:stroke-sage-300" />
+            <path d="M32 35c-7-1-12-5-13-11 6 0 11 4 13 11z" class="stroke-sage-600 dark:stroke-sage-300 fill-sage-100 dark:fill-sage-700/35" />
+            <path d="M32 28c7-1 12-5 13-11-6 0-11 4-13 11z" class="stroke-sage-600 dark:stroke-sage-300 fill-sage-100 dark:fill-sage-700/35" />
+            <path d="M20 46h24l-2 9H22l-2-9z" class="stroke-terracotta-600 fill-terracotta-50 dark:fill-stone-700" />
+          </svg>`;
+        }
+        if (stage === 2) {
+          return `<svg class="w-12 h-12" viewBox="0 0 64 64" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M32 46V30" class="stroke-sage-600 dark:stroke-sage-300" />
+            <path d="M32 34c-6 0-10-3-11-8 5 0 9 3 11 8z" class="stroke-sage-600 dark:stroke-sage-300 fill-sage-100 dark:fill-sage-700/35" />
+            <path d="M32 32c6 0 10-3 11-8-5 0-9 3-11 8z" class="stroke-sage-600 dark:stroke-sage-300 fill-sage-100 dark:fill-sage-700/35" />
+            <path d="M20 46h24l-2 9H22l-2-9z" class="stroke-terracotta-600 fill-terracotta-50 dark:fill-stone-700" />
+          </svg>`;
+        }
+        return `<svg class="w-12 h-12" viewBox="0 0 64 64" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <ellipse cx="32" cy="40" rx="7" ry="5.5" class="stroke-terracotta-600 fill-terracotta-100 dark:fill-terracotta-600/30" />
+          <path d="M20 46h24l-2 9H22l-2-9z" class="stroke-terracotta-600 fill-terracotta-50 dark:fill-stone-700" />
+        </svg>`;
+      }
+
+      function renderHeaderAndGrowth(summary) {
+        const todayEl = document.getElementById('todayDateLabel');
+        if (todayEl) {
+          todayEl.textContent = formatIndonesianFullDate(TODAY_YEAR, TODAY_MONTH, TODAY_DAY);
+        }
+
+        const act = parseDateKey(activeDateKey);
+        const isTodayActive = activeDateKey === getTodayKey();
+        const activeTextEl = document.getElementById('activeDateText');
+        const resetTodayBtn = document.getElementById('resetActiveDateToTodayBtn');
+        const activeInput = document.getElementById('activeDateInput');
+
+        if (activeTextEl) {
+          activeTextEl.textContent = isTodayActive
+            ? `Hari Ini (${act.day} ${BULAN_ID[act.month]})`
+            : `${act.day} ${BULAN_ID[act.month]} ${act.year}`;
+        }
+        if (resetTodayBtn) {
+          resetTodayBtn.classList.toggle('hidden', isTodayActive);
+        }
+        if (activeInput && activeInput.value !== activeDateKey) {
+          activeInput.value = activeDateKey;
+        }
+
+        const stageInfo = getGrowthStage(summary.monthProgressPct);
+        const svgBox = document.getElementById('growthArtworkBox');
+        const tagEl = document.getElementById('growthStageTag');
+        const headingEl = document.getElementById('growthStageHeading');
+        const captionEl = document.getElementById('growthStageCaption');
+
+        if (svgBox) svgBox.innerHTML = renderGrowthSvg(stageInfo.stage, state.growthMode);
+        if (tagEl) tagEl.textContent = stageInfo.tag;
+        if (headingEl) headingEl.textContent = stageInfo.heading;
+        if (captionEl) captionEl.textContent = stageInfo.caption;
+
+        const plantBtn = document.getElementById('modePlantBtn');
+        const exprBtn = document.getElementById('modeExpressionBtn');
+        const activeCls = 'theme-surface text-ink-900 dark:text-stone-100 shadow-2xs';
+        const inactiveCls = 'text-ink-500 dark:text-stone-400 hover:text-ink-900 dark:hover:text-stone-100';
+
+        if (plantBtn && exprBtn) {
+          plantBtn.className = `px-3 py-1.5 rounded-lg text-xs font-semibold transition ${state.growthMode === 'plant' ? activeCls : inactiveCls}`;
+          exprBtn.className = `px-3 py-1.5 rounded-lg text-xs font-semibold transition ${state.growthMode === 'expression' ? activeCls : inactiveCls}`;
+        }
+
+        document.getElementById('metricMonthProgress').textContent = `${summary.monthProgressPct}%`;
+        document.getElementById('metricMonthBar').style.width = `${summary.monthProgressPct}%`;
+        document.getElementById('metricActiveStreak').textContent = String(computeActiveStreak());
+        document.getElementById('metricMonthCompleted').textContent = String(summary.monthCompleted);
+        document.getElementById('metricExcusedSub').textContent = `${summary.monthExcused} Izin/Sakit • ${summary.monthAbsent} Absen`;
+        document.getElementById('metricActiveHabits').textContent = String(state.habits.length);
+
+        const monthPicker = document.getElementById('monthPickerInput');
+        if (monthPicker) {
+          monthPicker.value = `${String(selectedYear).padStart(4, '0')}-${String(selectedMonth + 1).padStart(2, '0')}`;
+        }
+      }
+
+      function renderCategoryChips() {
+        const bar = document.getElementById('categoryFilterBar');
+        if (!bar) return;
+        bar.innerHTML = '';
+
+        CATEGORIES.forEach(cat => {
+          const isSelected = activeCategory === cat;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = cat;
+          btn.className = `px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition ${
+            isSelected
+              ? 'theme-primary-bg text-white'
+              : 'theme-subtle text-ink-700 dark:text-stone-300 border border-sand dark:border-stone-700 hover:opacity-90'
+          }`;
+          btn.addEventListener('click', () => {
+            activeCategory = cat;
+            renderTodayTab();
+          });
+          bar.appendChild(btn);
+        });
+      }
+
+      function renderTodayTab() {
+        renderCategoryChips();
+
+        const act = parseDateKey(activeDateKey);
+        const isTodayActive = activeDateKey === getTodayKey();
+        const headingEl = document.getElementById('todaySectionHeading');
+        if (headingEl) {
+          headingEl.textContent = isTodayActive
+            ? 'Kebiasaan Hari Ini'
+            : `Kebiasaan — ${act.day} ${BULAN_ID[act.month]} ${act.year}`;
+        }
+
+        const doneCount = state.habits.filter(h => isHabitDoneOn(h, activeDateKey)).length;
+        const excusedCount = state.habits.filter(h => getEffectiveDayStatus(h, activeDateKey) === 'excused').length;
+        const subtext = document.getElementById('todaySummarySubtext');
+        if (subtext) {
+          subtext.textContent = `${doneCount} dari ${state.habits.length} kebiasaan selesai${excusedCount > 0 ? ` • ${excusedCount} izin/sakit` : ''}`;
+        }
+
+        const listEl = document.getElementById('todayHabitsContainer');
+        if (!listEl) return;
+        listEl.innerHTML = '';
+
+        const filtered = state.habits.filter(h => {
+          const matchCat = activeCategory === 'Semua' || h.category === activeCategory;
+          const matchSearch = !searchKeyword || h.name.toLowerCase().includes(searchKeyword.toLowerCase());
+          return matchCat && matchSearch;
+        });
+
+        if (filtered.length === 0) {
+          listEl.innerHTML = `
+            <div class="text-center py-9 px-4 rounded-2xl theme-subtle/60 border border-dashed border-sand dark:border-stone-700">
+              <p class="text-sm font-semibold text-ink-700 dark:text-stone-300">Belum ada kebiasaan yang cocok</p>
+              <p class="text-xs text-ink-500 dark:text-stone-400 mt-1">Ubah filter kategori atau klik "+ Kebiasaan" untuk menambahkan baru.</p>
+            </div>
+          `;
+        } else {
+          const frag = document.createDocumentFragment();
+
+          filtered.forEach(habit => {
+            const status = getEffectiveDayStatus(habit, activeDateKey);
+            const done = status === 'done';
+            const excused = status === 'excused';
+            const absent = status === 'absent';
+            const rawVal = getLogValue(habit.id, activeDateKey);
+            const weekDone = getWeeklyDoneCount(habit, activeDateKey);
+            const hStreak = getHabitStreak(habit, activeDateKey);
+
+            const card = document.createElement('div');
+            card.className = `flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 sm:p-4 rounded-2xl border transition ${
+              done
+                ? 'bg-sage-50/80 dark:bg-sage-700/15 border-sage-200 dark:border-sage-700/40'
+                : excused
+                  ? 'bg-amber-50/80 dark:bg-amber-900/15 border-amber-200 dark:border-amber-700/40'
+                  : absent
+                    ? 'bg-terracotta-50/80 dark:bg-terracotta-600/15 border-terracotta-200 dark:border-terracotta-600/40'
+                    : 'theme-subtle/50 border-sand dark:border-stone-700/70'
+            }`;
+
+            const left = document.createElement('div');
+            left.className = 'flex items-start sm:items-center gap-3 min-w-0 flex-1';
+
+            const statusBtn = document.createElement('button');
+            statusBtn.type = 'button';
+            statusBtn.setAttribute('aria-label', `Ubah status ${habit.name}`);
+            statusBtn.title = 'Klik untuk siklus status (Selesai / Izin·Sakit / Absen)';
+            statusBtn.className = `w-9 h-9 rounded-full border-2 flex items-center justify-center shrink-0 transition pop-once ${
+              done
+                ? 'border-transparent text-white'
+                : excused
+                  ? 'border-amber-400 bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200'
+                  : absent
+                    ? 'border-terracotta-500 bg-terracotta-100 text-terracotta-600 dark:bg-terracotta-600/30 dark:text-terracotta-100'
+                    : 'theme-surface border-ink-400/50 hover:border-sage-500'
+            }`;
+            if (done) {
+              statusBtn.style.backgroundColor = habit.color;
+              statusBtn.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>`;
+            } else if (excused) {
+              statusBtn.innerHTML = `<span class="text-xs font-extrabold">I</span>`;
+            } else if (absent) {
+              statusBtn.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>`;
+            }
+            statusBtn.addEventListener('click', () => {
+              if (habit.type === 'counter' && status === 'none') {
+                applyDayStatus(habit, activeDateKey, 'done');
+              } else {
+                cycleDayStatus(habit, activeDateKey);
+              }
+              saveToStorage();
+              renderAll();
+            });
+
+            const textCol = document.createElement('div');
+            textCol.className = 'min-w-0 flex-1';
+
+            const titleRow = document.createElement('div');
+            titleRow.className = 'flex items-center justify-between gap-2 flex-wrap';
+
+            const title = document.createElement('p');
+            title.textContent = habit.name;
+            title.className = `text-sm sm:text-base font-semibold truncate ${
+              done ? 'line-through text-ink-500 dark:text-stone-400' : ''
+            }`;
+            titleRow.appendChild(title);
+
+            if (habit.type === 'counter') {
+              const counterBadge = document.createElement('span');
+              counterBadge.className = 'text-xs font-bold px-2 py-0.5 rounded-lg theme-surface border border-sand dark:border-stone-700 shrink-0';
+              counterBadge.textContent = `${rawVal}/${habit.dailyGoal}${habit.unit ? ' ' + habit.unit : ''}`;
+              titleRow.appendChild(counterBadge);
+            }
+
+            textCol.appendChild(titleRow);
+
+            if (habit.type === 'counter') {
+              const ratio = Math.min(100, Math.round((rawVal / Math.max(1, habit.dailyGoal)) * 100));
+              const progTrack = document.createElement('div');
+              progTrack.className = 'w-full h-1.5 rounded-full theme-subtle mt-2 overflow-hidden';
+              progTrack.innerHTML = `<div class="h-full rounded-full transition-all duration-200" style="width:${ratio}%;background-color:${habit.color}"></div>`;
+              textCol.appendChild(progTrack);
+            }
+
+            const metaRow = document.createElement('div');
+            metaRow.className = 'flex items-center gap-2 mt-1.5 flex-wrap text-[11px] text-ink-500 dark:text-stone-400';
+            metaRow.innerHTML = `
+              <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full theme-surface border border-sand dark:border-stone-700 font-medium text-ink-700 dark:text-stone-300">
+                <span class="w-2 h-2 rounded-full" style="background-color:${habit.color}"></span>
+                ${escapeHtml(habit.category)}
+              </span>
+              <span>Target minggu: <strong class="text-ink-700 dark:text-stone-200">${weekDone}/${habit.weeklyTarget} hari</strong></span>
+              ${hStreak > 0 ? `<span class="px-2 py-0.5 rounded-full theme-soft-badge font-bold">${hStreak}h runtun</span>` : ''}
+            `;
+            textCol.appendChild(metaRow);
+
+            left.appendChild(statusBtn);
+            left.appendChild(textCol);
+
+            const right = document.createElement('div');
+            right.className = 'flex items-center justify-end gap-1.5 flex-wrap shrink-0';
+
+            // Tombol status harian: Selesai, Izin / Sakit, Absen / Terlewat
+            const statusGroup = document.createElement('div');
+            statusGroup.className = 'inline-flex items-center rounded-xl theme-surface border border-sand dark:border-stone-700 p-0.5 text-[11px] font-semibold';
+
+            const statusOptions = [
+              { key: 'done', label: 'Selesai', activeCls: 'theme-primary-bg text-white' },
+              { key: 'excused', label: 'Izin / Sakit', activeCls: 'bg-amber-400 text-ink-900' },
+              { key: 'absent', label: 'Absen', activeCls: 'bg-terracotta-500 text-white' }
+            ];
+
+            statusOptions.forEach(opt => {
+              const sBtn = document.createElement('button');
+              sBtn.type = 'button';
+              const isActive = status === opt.key;
+              sBtn.textContent = opt.label;
+              sBtn.className = `px-2 py-1 rounded-lg transition ${
+                isActive ? opt.activeCls : 'text-ink-500 dark:text-stone-400 hover:text-ink-900 dark:hover:text-stone-100'
+              }`;
+              sBtn.addEventListener('click', () => {
+                applyDayStatus(habit, activeDateKey, isActive ? 'none' : opt.key);
+                saveToStorage();
+                renderAll();
+              });
+              statusGroup.appendChild(sBtn);
+            });
+            right.appendChild(statusGroup);
+
+            if (habit.type === 'counter') {
+              const minusBtn = document.createElement('button');
+              minusBtn.type = 'button';
+              minusBtn.setAttribute('aria-label', `Kurangi ${habit.name}`);
+              minusBtn.textContent = '−';
+              minusBtn.className = 'w-8 h-8 rounded-xl theme-surface border border-sand dark:border-stone-700 hover:opacity-85 font-bold text-sm flex items-center justify-center transition';
+              minusBtn.addEventListener('click', () => {
+                const nextVal = Math.max(0, rawVal - 1);
+                setLogValue(habit.id, activeDateKey, nextVal);
+                const exp = getExplicitStatus(habit.id, activeDateKey);
+                if (exp === 'excused' || exp === 'absent') {
+                  setExplicitStatus(habit.id, activeDateKey, null);
+                }
+                if (nextVal >= Math.max(1, habit.dailyGoal || 1)) {
+                  setExplicitStatus(habit.id, activeDateKey, 'done');
+                } else if (getExplicitStatus(habit.id, activeDateKey) === 'done') {
+                  setExplicitStatus(habit.id, activeDateKey, null);
+                }
+                saveToStorage();
+                renderAll();
+              });
+
+              const plusBtn = document.createElement('button');
+              plusBtn.type = 'button';
+              plusBtn.setAttribute('aria-label', `Tambah ${habit.name}`);
+              plusBtn.textContent = '+';
+              plusBtn.className = 'w-8 h-8 rounded-xl theme-primary-bg text-white font-bold text-sm flex items-center justify-center transition';
+              plusBtn.addEventListener('click', () => {
+                const nextVal = rawVal + 1;
+                setLogValue(habit.id, activeDateKey, nextVal);
+                const exp = getExplicitStatus(habit.id, activeDateKey);
+                if (exp === 'excused' || exp === 'absent') {
+                  setExplicitStatus(habit.id, activeDateKey, null);
+                }
+                if (nextVal >= Math.max(1, habit.dailyGoal || 1)) {
+                  setExplicitStatus(habit.id, activeDateKey, 'done');
+                }
+                saveToStorage();
+                renderAll();
+              });
+
+              right.appendChild(minusBtn);
+              right.appendChild(plusBtn);
+            }
+
+            const editBtn = document.createElement('button');
+            editBtn.type = 'button';
+            editBtn.setAttribute('aria-label', `Edit ${habit.name}`);
+            editBtn.title = 'Edit';
+            editBtn.className = 'p-2 rounded-xl text-ink-500 dark:text-stone-400 hover:text-ink-900 dark:hover:text-stone-100 hover:bg-white/70 dark:hover:bg-stone-900 transition';
+            editBtn.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536M9 13l6.586-6.586a2 2 0 112.828 2.828L11.828 15.828a2 2 0 01-1.414.586H8v-2.414a2 2 0 01.586-1.414z"/></svg>`;
+            editBtn.addEventListener('click', () => openHabitModal(habit));
+
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.setAttribute('aria-label', `Hapus ${habit.name}`);
+            delBtn.title = 'Hapus';
+            delBtn.className = 'p-2 rounded-xl text-ink-500 dark:text-stone-400 hover:text-terracotta-600 hover:bg-white/70 dark:hover:bg-stone-900 transition';
+            delBtn.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>`;
+            delBtn.addEventListener('click', () => {
+              state.habits = state.habits.filter(item => item.id !== habit.id);
+              Object.keys(state.logs).forEach(dk => {
+                if (state.logs[dk] && Object.prototype.hasOwnProperty.call(state.logs[dk], habit.id)) {
+                  delete state.logs[dk][habit.id];
+                  if (Object.keys(state.logs[dk]).length === 0) delete state.logs[dk];
+                }
+              });
+              Object.keys(state.statuses).forEach(dk => {
+                if (state.statuses[dk] && Object.prototype.hasOwnProperty.call(state.statuses[dk], habit.id)) {
+                  delete state.statuses[dk][habit.id];
+                  if (Object.keys(state.statuses[dk]).length === 0) delete state.statuses[dk];
+                }
+              });
+              saveToStorage();
+              renderAll();
+              showToast(`"${habit.name}" dihapus.`);
+            });
+
+            right.appendChild(editBtn);
+            right.appendChild(delBtn);
+
+            card.appendChild(left);
+            card.appendChild(right);
+            frag.appendChild(card);
+          });
+
+          listEl.appendChild(frag);
+        }
+
+        const noteTextarea = document.getElementById('dailyNoteTextarea');
+        if (noteTextarea && document.activeElement !== noteTextarea) {
+          noteTextarea.value = state.notes[activeDateKey] || '';
+        }
+      }
+
+      function renderMatrixTab(summary) {
+        const titleEl = document.getElementById('matrixTitle');
+        if (titleEl) {
+          titleEl.textContent = `Matriks Bulanan — ${BULAN_ID[selectedMonth]} ${selectedYear}`;
+        }
+
+        const thead = document.getElementById('matrixThead');
+        const tbody = document.getElementById('matrixTbody');
+        const tfoot = document.getElementById('matrixTfoot');
+        if (!thead || !tbody || !tfoot) return;
+
+        const daysCount = summary.daysCount;
+        const todayKey = getTodayKey();
+
+        let headHtml = '<tr class="theme-subtle border-b border-sand dark:border-stone-700 text-[11px] font-bold">';
+        headHtml += '<th class="sticky left-0 z-20 theme-subtle px-3.5 py-3 min-w-[165px] border-r border-sand dark:border-stone-700">Kebiasaan</th>';
+
+        for (let d = 1; d <= daysCount; d++) {
+          const dk = makeDateKey(selectedYear, selectedMonth, d);
+          const dow = new Date(selectedYear, selectedMonth, d).getDay();
+          const isWeekend = dow === 0 || dow === 6;
+          const isToday = dk === todayKey;
+          headHtml += `<th class="px-1 py-2.5 text-center min-w-[32px] ${
+            isToday
+              ? 'theme-soft-badge'
+              : isWeekend
+                ? 'bg-terracotta-50 text-terracotta-600 dark:bg-terracotta-600/20 dark:text-terracotta-100'
+                : 'text-ink-500 dark:text-stone-400'
+          }">${d}</th>`;
+        }
+        headHtml += '<th class="px-3 py-3 text-center min-w-[64px] border-l border-sand dark:border-stone-700">%</th></tr>';
+        thead.innerHTML = headHtml;
+
+        tbody.innerHTML = '';
+        if (state.habits.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="${daysCount + 2}" class="px-4 py-8 text-center text-sm text-ink-500 dark:text-stone-400">Belum ada kebiasaan untuk ditampilkan di matriks.</td></tr>`;
+          tfoot.innerHTML = '';
+          return;
+        }
+
+        const bodyFrag = document.createDocumentFragment();
+        state.habits.forEach(habit => {
+          const tr = document.createElement('tr');
+          tr.className = 'border-b border-sand/70 dark:border-stone-800';
+
+          const nameTd = document.createElement('td');
+          nameTd.className = 'sticky left-0 z-10 theme-surface px-3.5 py-2.5 text-xs sm:text-sm font-semibold border-r border-sand dark:border-stone-700';
+          nameTd.innerHTML = `
+            <div class="flex items-center gap-2 max-w-[175px]">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:${habit.color}"></span>
+              <span class="truncate">${escapeHtml(habit.name)}</span>
+            </div>
+          `;
+          tr.appendChild(nameTd);
+
+          let doneInMonth = 0;
+          let excusedInMonth = 0;
+
+          for (let d = 1; d <= daysCount; d++) {
+            const dk = makeDateKey(selectedYear, selectedMonth, d);
+            const dow = new Date(selectedYear, selectedMonth, d).getDay();
+            const isWeekend = dow === 0 || dow === 6;
+            const st = getEffectiveDayStatus(habit, dk);
+            if (st === 'done') doneInMonth++;
+            else if (st === 'excused') excusedInMonth++;
+
+            const td = document.createElement('td');
+            td.className = `px-1 py-2 text-center ${
+              isWeekend ? 'bg-terracotta-50/60 dark:bg-terracotta-600/10' : ''
+            }`;
+
+            const cellBtn = document.createElement('button');
+            cellBtn.type = 'button';
+            const statusLabel = st === 'done' ? 'Selesai' : st === 'excused' ? 'Izin / Sakit' : st === 'absent' ? 'Absen / Terlewat' : 'Kosong';
+            cellBtn.setAttribute('aria-label', `${habit.name} tanggal ${d} (${statusLabel})`);
+            cellBtn.title = `Tanggal ${d}: ${statusLabel} (klik untuk mengubah)`;
+            cellBtn.className = `w-6 h-6 rounded-lg inline-flex items-center justify-center text-[11px] font-bold transition ${
+              st === 'done'
+                ? 'text-white'
+                : st === 'excused'
+                  ? 'bg-amber-300 text-ink-900 dark:bg-amber-500/85 dark:text-stone-950'
+                  : st === 'absent'
+                    ? 'bg-terracotta-500 text-white'
+                    : 'theme-subtle hover:opacity-80'
+            }`;
+            if (st === 'done') {
+              cellBtn.style.backgroundColor = habit.color;
+              cellBtn.innerHTML = `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>`;
+            } else if (st === 'excused') {
+              cellBtn.textContent = 'I';
+            } else if (st === 'absent') {
+              cellBtn.textContent = 'A';
+            }
+
+            cellBtn.addEventListener('click', () => {
+              cycleDayStatus(habit, dk);
+              saveToStorage();
+              renderAll();
+            });
+
+            td.appendChild(cellBtn);
+            tr.appendChild(td);
+          }
+
+          // Mengecualikan 'Izin / Sakit' dari penalti kegagalan pada persentase
+          const effectiveDenom = Math.max(1, daysCount - excusedInMonth);
+          const pct = Math.min(100, Math.round((doneInMonth / effectiveDenom) * 100));
+
+          const pctTd = document.createElement('td');
+          pctTd.className = 'px-3 py-2.5 text-center text-xs font-bold border-l border-sand dark:border-stone-700 theme-primary-text';
+          pctTd.textContent = `${pct}%`;
+          tr.appendChild(pctTd);
+
+          bodyFrag.appendChild(tr);
+        });
+        tbody.appendChild(bodyFrag);
+
+        // Baris ringkasan 'Total Selesai' per hari di bagian bawah
+        let footHtml = '<tr class="theme-subtle border-t-2 border-sand dark:border-stone-700 text-xs font-bold">';
+        footHtml += '<td class="sticky left-0 z-10 theme-subtle px-3.5 py-3 border-r border-sand dark:border-stone-700">Total Selesai</td>';
+        for (let d = 1; d <= daysCount; d++) {
+          const cnt = summary.dailyCounts[d - 1] || 0;
+          const exc = summary.dailyExcused[d - 1] || 0;
+          footHtml += `<td class="px-1 py-2.5 text-center text-[11px]" title="Total Selesai: ${cnt}, Izin/Sakit: ${exc}">
+            <span class="${cnt > 0 ? 'theme-primary-text font-extrabold' : 'text-ink-400 dark:text-stone-500'}">${cnt}</span>
+          </td>`;
+        }
+        footHtml += `<td class="px-3 py-3 text-center theme-primary-text border-l border-sand dark:border-stone-700">${summary.monthCompleted}</td></tr>`;
+        tfoot.innerHTML = footHtml;
+      }
+
+      function destroyCharts() {
+        if (donutChartInstance) {
+          donutChartInstance.destroy();
+          donutChartInstance = null;
+        }
+        if (trendChartInstance) {
+          trendChartInstance.destroy();
+          trendChartInstance = null;
+        }
+        if (breakdownChartInstance) {
+          breakdownChartInstance.destroy();
+          breakdownChartInstance = null;
+        }
+      }
+
+      function renderDonutChart(summary) {
+        const donutCanvas = document.getElementById('donutProgressCanvas');
+        const donutFb = document.getElementById('donutProgressFallback');
+        const readout = document.getElementById('donutCenterReadout');
+        const pctEl = document.getElementById('donutPctText');
+        const captionEl = document.getElementById('donutBreakdownCaption');
+
+        const doneCount = summary.monthCompleted || 0;
+        const excusedCount = summary.monthExcused || 0;
+        const absentCount = summary.monthAbsent || 0;
+        const noneCount = summary.monthNone || 0;
+        const remOrAbsent = absentCount + noneCount;
+        const totalSlots = Math.max(1, doneCount + excusedCount + remOrAbsent);
+
+        const donePct = state.habits.length > 0 ? Math.round((doneCount / totalSlots) * 100) : 0;
+        const excusedPct = state.habits.length > 0 ? Math.round((excusedCount / totalSlots) * 100) : 0;
+        const remPct = state.habits.length > 0 ? Math.max(0, 100 - donePct - excusedPct) : 0;
+
+        const pal = COLOR_PALETTES[activePaletteKey] || COLOR_PALETTES['sage-terracotta'];
+        const isDark = document.documentElement.classList.contains('dark');
+        const remColor = isDark ? '#44403C' : '#E7E5E4';
+        const excusedColor = '#FBBF24';
+
+        if (pctEl) pctEl.textContent = `${donePct}%`;
+        if (captionEl) {
+          captionEl.textContent = state.habits.length === 0
+            ? 'Tambahkan kebiasaan untuk melihat proporsi bulan berjalan.'
+            : `Selesai: ${doneCount} (${donePct}%) • Izin/Sakit: ${excusedCount} (${excusedPct}%) • Sisa/Absen: ${remOrAbsent} (${remPct}%)`;
+        }
+
+        if (typeof window.Chart === 'undefined') {
+          donutCanvas?.classList.add('hidden');
+          readout?.classList.add('hidden');
+          if (donutFb) {
+            donutFb.classList.remove('hidden');
+            const radius = 56;
+            const circumference = 2 * Math.PI * radius;
+            const lenDone = (doneCount / totalSlots) * circumference;
+            const lenExc = (excusedCount / totalSlots) * circumference;
+            const lenRem = Math.max(0, circumference - lenDone - lenExc);
+
+            donutFb.innerHTML = `
+              <svg class="w-40 h-40 -rotate-90" viewBox="0 0 140 140" aria-hidden="true">
+                <circle cx="70" cy="70" r="${radius}" fill="none" stroke="${remColor}" stroke-width="16" />
+                <circle cx="70" cy="70" r="${radius}" fill="none" stroke="${pal.primary}" stroke-width="16"
+                  stroke-dasharray="${lenDone.toFixed(1)} ${circumference.toFixed(1)}" stroke-dashoffset="0" />
+                <circle cx="70" cy="70" r="${radius}" fill="none" stroke="${excusedColor}" stroke-width="16"
+                  stroke-dasharray="${lenExc.toFixed(1)} ${circumference.toFixed(1)}" stroke-dashoffset="${(-lenDone).toFixed(1)}" />
+              </svg>
+              <div class="text-center -mt-24 mb-12">
+                <p class="text-xl font-extrabold">${donePct}%</p>
+                <p class="text-[11px] text-ink-500 dark:text-stone-400">${excusedCount} izin • ${remOrAbsent} sisa/absen</p>
+              </div>
+              <div class="w-full space-y-1.5 text-xs">
+                <div class="flex justify-between"><span>Selesai</span><strong>${doneCount} (${donePct}%)</strong></div>
+                <div class="flex justify-between"><span>Izin / Sakit</span><strong>${excusedCount} (${excusedPct}%)</strong></div>
+                <div class="flex justify-between"><span>Sisa / Absen</span><strong>${remOrAbsent} (${remPct}%)</strong></div>
+              </div>
+            `;
+            void lenRem;
+          }
+          return;
+        }
+
+        donutCanvas?.classList.remove('hidden');
+        readout?.classList.remove('hidden');
+        donutFb?.classList.add('hidden');
+
+        if (!donutCanvas) return;
+        const ctx = donutCanvas.getContext('2d');
+        donutChartInstance = new window.Chart(ctx, {
+          type: 'doughnut',
+          data: {
+            labels: ['Selesai', 'Izin / Sakit', 'Sisa / Absen'],
+            datasets: [{
+              data: [doneCount, excusedCount, remOrAbsent],
+              backgroundColor: [pal.primary, excusedColor, remColor],
+              borderWidth: 0,
+              hoverOffset: 3
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '72%',
+            animation: { duration: 150 },
+            plugins: {
+              legend: {
+                display: true,
+                position: 'bottom',
+                labels: {
+                  color: isDark ? '#D6D3D1' : '#464D49',
+                  boxWidth: 10,
+                  padding: 10,
+                  font: { size: 11 }
+                }
+              }
+            }
+          }
+        });
+      }
+
+      function renderCategorySummary(summary) {
+        const box = document.getElementById('categorySummaryList');
+        if (!box) return;
+
+        const catTotals = {};
+        CATEGORIES.filter(c => c !== 'Semua').forEach(c => {
+          catTotals[c] = { sumPct: 0, count: 0 };
+        });
+
+        state.habits.forEach(h => {
+          let doneDays = 0;
+          let excusedDays = 0;
+          for (let d = 1; d <= summary.daysCount; d++) {
+            const st = getEffectiveDayStatus(h, makeDateKey(selectedYear, selectedMonth, d));
+            if (st === 'done') doneDays++;
+            else if (st === 'excused') excusedDays++;
+          }
+          const denom = Math.max(1, summary.daysCount - excusedDays);
+          const pct = Math.min(100, Math.round((doneDays / denom) * 100));
+          if (catTotals[h.category]) {
+            catTotals[h.category].sumPct += pct;
+            catTotals[h.category].count += 1;
+          }
+        });
+
+        const rows = Object.keys(catTotals)
+          .filter(c => catTotals[c].count > 0)
+          .map(c => {
+            const avg = Math.round(catTotals[c].sumPct / catTotals[c].count);
+            return `
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-semibold text-ink-700 dark:text-stone-300">${escapeHtml(c)} (${catTotals[c].count})</span>
+                <div class="flex items-center gap-2 flex-1 max-w-[140px]">
+                  <div class="flex-1 h-1.5 theme-subtle rounded-full overflow-hidden">
+                    <div class="h-full theme-primary-bg rounded-full" style="width:${avg}%"></div>
+                  </div>
+                  <span class="w-9 text-right font-bold">${avg}%</span>
+                </div>
+              </div>
+            `;
+          });
+
+        box.innerHTML = rows.length > 0
+          ? rows.join('')
+          : '<p class="text-ink-500 dark:text-stone-400">Belum ada ringkasan kategori.</p>';
+      }
+
+      function renderFallbackBars(summary) {
+        const trendCanvas = document.getElementById('dailyTrendCanvas');
+        const trendFb = document.getElementById('dailyTrendFallback');
+        const breakCanvas = document.getElementById('habitBreakdownCanvas');
+        const breakFb = document.getElementById('habitBreakdownFallback');
+
+        if (trendCanvas && trendFb) {
+          trendCanvas.classList.add('hidden');
+          trendFb.classList.remove('hidden');
+          trendFb.innerHTML = summary.dailyPcts.map((pct, idx) => `
+            <div class="flex items-center gap-2 text-xs">
+              <span class="w-10 text-ink-500 dark:text-stone-400 font-semibold">Tgl ${idx + 1}</span>
+              <div class="flex-1 h-2 theme-subtle rounded-full overflow-hidden">
+                <div class="h-full theme-primary-bg rounded-full" style="width:${pct}%"></div>
+              </div>
+              <span class="w-10 text-right font-bold">${pct}%</span>
+            </div>
+          `).join('');
+        }
+
+        if (breakCanvas && breakFb) {
+          breakCanvas.classList.add('hidden');
+          breakFb.classList.remove('hidden');
+          breakFb.innerHTML = state.habits.map(h => {
+            let doneDays = 0;
+            let excusedDays = 0;
+            for (let d = 1; d <= summary.daysCount; d++) {
+              const st = getEffectiveDayStatus(h, makeDateKey(selectedYear, selectedMonth, d));
+              if (st === 'done') doneDays++;
+              else if (st === 'excused') excusedDays++;
+            }
+            const denom = Math.max(1, summary.daysCount - excusedDays);
+            const pct = Math.min(100, Math.round((doneDays / denom) * 100));
+            return `
+              <div class="space-y-1 text-xs">
+                <div class="flex justify-between font-semibold">
+                  <span>${escapeHtml(h.name)}</span>
+                  <span>${pct}% (${doneDays}h)</span>
+                </div>
+                <div class="h-2 theme-subtle rounded-full overflow-hidden">
+                  <div class="h-full rounded-full" style="width:${pct}%;background-color:${h.color}"></div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      function renderChartsTab(summary) {
+        destroyCharts();
+        renderDonutChart(summary);
+        renderCategorySummary(summary);
+
+        const trendCanvas = document.getElementById('dailyTrendCanvas');
+        const trendFb = document.getElementById('dailyTrendFallback');
+        const breakCanvas = document.getElementById('habitBreakdownCanvas');
+        const breakFb = document.getElementById('habitBreakdownFallback');
+
+        if (state.habits.length === 0) {
+          if (trendFb) {
+            trendCanvas?.classList.add('hidden');
+            trendFb.classList.remove('hidden');
+            trendFb.innerHTML = '<p class="text-xs text-ink-500 dark:text-stone-400 py-6 text-center">Belum ada kebiasaan untuk ditampilkan.</p>';
+          }
+          if (breakFb) {
+            breakCanvas?.classList.add('hidden');
+            breakFb.classList.remove('hidden');
+            breakFb.innerHTML = '<p class="text-xs text-ink-500 dark:text-stone-400 py-6 text-center">Belum ada kebiasaan untuk ditampilkan.</p>';
+          }
+          return;
+        }
+
+        if (typeof window.Chart === 'undefined') {
+          renderFallbackBars(summary);
+          return;
+        }
+
+        trendCanvas?.classList.remove('hidden');
+        trendFb?.classList.add('hidden');
+        breakCanvas?.classList.remove('hidden');
+        breakFb?.classList.add('hidden');
+
+        const pal = COLOR_PALETTES[activePaletteKey] || COLOR_PALETTES['sage-terracotta'];
+        const isDark = document.documentElement.classList.contains('dark');
+        const tickColor = isDark ? '#A8A29E' : '#6E7772';
+        const gridColor = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)';
+
+        const dayLabels = Array.from({ length: summary.daysCount }, (_, i) => String(i + 1));
+        trendChartInstance = new window.Chart(trendCanvas.getContext('2d'), {
+          type: 'line',
+          data: {
+            labels: dayLabels,
+            datasets: [{
+              label: 'Capaian (%)',
+              data: summary.dailyPcts,
+              borderColor: pal.primary,
+              backgroundColor: 'rgba(92, 135, 104, 0.14)',
+              borderWidth: 2.2,
+              fill: true,
+              tension: 0.3,
+              pointRadius: 2
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: { duration: 150 },
+            plugins: { legend: { display: false } },
+            scales: {
+              y: {
+                min: 0,
+                max: 100,
+                ticks: { color: tickColor, callback: v => `${v}%`, font: { size: 11 } },
+                grid: { color: gridColor }
+              },
+              x: {
+                ticks: { color: tickColor, maxTicksLimit: 10, font: { size: 11 } },
+                grid: { display: false }
+              }
+            }
+          }
+        });
+
+        const habitLabels = state.habits.map(h => h.name.length > 15 ? h.name.slice(0, 15) + '…' : h.name);
+        const habitColors = state.habits.map(h => h.color);
+        const habitPcts = state.habits.map(h => {
+          let doneDays = 0;
+          let excusedDays = 0;
+          for (let d = 1; d <= summary.daysCount; d++) {
+            const st = getEffectiveDayStatus(h, makeDateKey(selectedYear, selectedMonth, d));
+            if (st === 'done') doneDays++;
+            else if (st === 'excused') excusedDays++;
+          }
+          const denom = Math.max(1, summary.daysCount - excusedDays);
+          return Math.min(100, Math.round((doneDays / denom) * 100));
+        });
+
+        breakdownChartInstance = new window.Chart(breakCanvas.getContext('2d'), {
+          type: 'bar',
+          data: {
+            labels: habitLabels,
+            datasets: [{
+              label: 'Capaian (%)',
+              data: habitPcts,
+              backgroundColor: habitColors,
+              borderRadius: 8,
+              maxBarThickness: 34
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: { duration: 150 },
+            plugins: { legend: { display: false } },
+            scales: {
+              y: {
+                min: 0,
+                max: 100,
+                ticks: { color: tickColor, callback: v => `${v}%`, font: { size: 10 } },
+                grid: { color: gridColor }
+              },
+              x: {
+                ticks: { color: tickColor, font: { size: 10 } },
+                grid: { display: false }
+              }
+            }
+          }
+        });
+      }
+
+      function setActiveTab(tabName) {
+        activeTab = ['today', 'matrix', 'charts'].includes(tabName) ? tabName : 'today';
+
+        document.querySelectorAll('.main-tab-btn').forEach(btn => {
+          const isCur = btn.dataset.tab === activeTab;
+          btn.setAttribute('aria-selected', String(isCur));
+          btn.className = `main-tab-btn flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition ${
+            isCur
+              ? 'theme-surface text-ink-900 dark:text-stone-100 shadow-2xs'
+              : 'text-ink-500 dark:text-stone-400 hover:text-ink-900 dark:hover:text-stone-100'
+          }`;
+        });
+
+        document.getElementById('panelToday')?.classList.toggle('hidden', activeTab !== 'today');
+        document.getElementById('panelMatrix')?.classList.toggle('hidden', activeTab !== 'matrix');
+        document.getElementById('panelCharts')?.classList.toggle('hidden', activeTab !== 'charts');
+
+        renderAll();
+      }
+
+      function renderAll() {
+        const summary = computeSelectedMonthSummary();
+        renderHeaderAndGrowth(summary);
+
+        if (activeTab === 'today') {
+          destroyCharts();
+          renderTodayTab();
+        } else if (activeTab === 'matrix') {
+          destroyCharts();
+          renderMatrixTab(summary);
+        } else if (activeTab === 'charts') {
+          renderChartsTab(summary);
+        }
+      }
+
+      // Modal Kebiasaan
+      function toggleCounterGoalField() {
+        const typeSel = document.getElementById('habitTypeSelect');
+        const row = document.getElementById('counterGoalRow');
+        if (!typeSel || !row) return;
+        const isCounter = typeSel.value === 'counter';
+        row.classList.toggle('hidden', !isCounter);
+        row.classList.toggle('grid', isCounter);
+      }
+
+      function renderColorChoices() {
+        const wrap = document.getElementById('habitColorChoices');
+        if (!wrap) return;
+        wrap.innerHTML = '';
+        ACCENT_COLORS.forEach(hex => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.setAttribute('aria-label', `Pilih warna ${hex}`);
+          btn.className = `w-8 h-8 rounded-full transition ${
+            modalAccentColor === hex ? 'ring-2 ring-offset-2 ring-ink-900 dark:ring-stone-100 scale-105' : 'opacity-80 hover:opacity-100'
+          }`;
+          btn.style.backgroundColor = hex;
+          btn.addEventListener('click', () => {
+            modalAccentColor = hex;
+            renderColorChoices();
+          });
+          wrap.appendChild(btn);
+        });
+      }
+
+      function openHabitModal(habit = null) {
+        const modal = document.getElementById('habitModal');
+        if (!modal) return;
+
+        document.getElementById('habitModalTitle').textContent = habit ? 'Edit Kebiasaan' : 'Tambah Kebiasaan';
+        document.getElementById('habitEditIdInput').value = habit ? habit.id : '';
+        document.getElementById('habitNameInput').value = habit ? habit.name : '';
+        document.getElementById('habitCategorySelect').value = habit ? habit.category : 'Kesehatan';
+        document.getElementById('habitTypeSelect').value = habit ? habit.type : 'check';
+        document.getElementById('habitDailyGoalInput').value = habit ? String(habit.dailyGoal || 8) : '8';
+        document.getElementById('habitUnitInput').value = habit ? (habit.unit || '') : '';
+        document.getElementById('habitWeeklyTargetSelect').value = habit ? String(habit.weeklyTarget || 7) : '7';
+        modalAccentColor = habit ? habit.color : ACCENT_COLORS[state.habits.length % ACCENT_COLORS.length];
+
+        toggleCounterGoalField();
+        renderColorChoices();
+
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        document.getElementById('habitNameInput')?.focus();
+      }
+
+      function closeHabitModal() {
+        const modal = document.getElementById('habitModal');
+        if (!modal) return;
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      function openDataModal() {
+        const modal = document.getElementById('dataModal');
+        if (!modal) return;
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeDataModal() {
+        const modal = document.getElementById('dataModal');
+        if (!modal) return;
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function downloadFile(content, filename, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 500);
+      }
+
+      function bindEvents() {
+        document.getElementById('activeDateInput')?.addEventListener('change', (e) => {
+          const val = e.target.value;
+          if (!val || !/^\d{4}-\d{2}-\d{2}$/.test(val)) return;
+          activeDateKey = val;
+          const parsed = parseDateKey(val);
+          selectedYear = parsed.year;
+          selectedMonth = parsed.month;
+          renderAll();
+        });
+
+        document.getElementById('resetActiveDateToTodayBtn')?.addEventListener('click', () => {
+          activeDateKey = getTodayKey();
+          selectedYear = TODAY_YEAR;
+          selectedMonth = TODAY_MONTH;
+          renderAll();
+          showToast('Kembali ke tanggal hari ini.');
+        });
+
+        document.getElementById('colorPaletteSelect')?.addEventListener('change', (e) => {
+          applyColorPalette(e.target.value);
+          if (activeTab === 'charts') {
+            renderChartsTab(computeSelectedMonthSummary());
+          }
+          showToast('Tema warna disimpan.');
+        });
+
+        document.getElementById('themeToggleBtn')?.addEventListener('click', () => {
+          const isDarkNow = document.documentElement.classList.contains('dark');
+          applyTheme(!isDarkNow);
+        });
+
+        document.getElementById('modePlantBtn')?.addEventListener('click', () => {
+          state.growthMode = 'plant';
+          saveToStorage();
+          renderAll();
+        });
+
+        document.getElementById('modeExpressionBtn')?.addEventListener('click', () => {
+          state.growthMode = 'expression';
+          saveToStorage();
+          renderAll();
+        });
+
+        document.querySelectorAll('.main-tab-btn').forEach(btn => {
+          btn.addEventListener('click', () => setActiveTab(btn.dataset.tab));
+        });
+
+        document.getElementById('monthPickerInput')?.addEventListener('change', (e) => {
+          const val = e.target.value; // YYYY-MM
+          if (!val || !/^\d{4}-\d{2}$/.test(val)) return;
+          const [yStr, mStr] = val.split('-');
+          const yNum = parseInt(yStr, 10);
+          const mNum = parseInt(mStr, 10) - 1;
+          if (!Number.isNaN(yNum) && mNum >= 0 && mNum <= 11) {
+            selectedYear = yNum;
+            selectedMonth = mNum;
+            renderAll();
+          }
+        });
+
+        document.getElementById('jumpCurrentMonthBtn')?.addEventListener('click', () => {
+          selectedYear = TODAY_YEAR;
+          selectedMonth = TODAY_MONTH;
+          activeDateKey = getTodayKey();
+          renderAll();
+          showToast('Menampilkan bulan & tanggal hari ini.');
+        });
+
+        document.getElementById('searchHabitInput')?.addEventListener('input', (e) => {
+          searchKeyword = e.target.value.trim();
+          renderTodayTab();
+        });
+
+        document.getElementById('dailyNoteTextarea')?.addEventListener('input', (e) => {
+          const text = e.target.value;
+          if (text.trim()) {
+            state.notes[activeDateKey] = text;
+          } else {
+            delete state.notes[activeDateKey];
+          }
+          saveToStorage();
+          const statusEl = document.getElementById('dailyNoteStatus');
+          if (statusEl) {
+            statusEl.textContent = 'Tersimpan otomatis';
+          }
+        });
+
+        // Modal Tambah / Edit Kebiasaan
+        document.getElementById('openAddHabitBtn')?.addEventListener('click', () => openHabitModal(null));
+        document.getElementById('closeHabitModalBtn')?.addEventListener('click', closeHabitModal);
+        document.getElementById('cancelHabitModalBtn')?.addEventListener('click', closeHabitModal);
+        document.getElementById('habitTypeSelect')?.addEventListener('change', toggleCounterGoalField);
+
+        document.getElementById('habitForm')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const editId = document.getElementById('habitEditIdInput').value.trim();
+          const name = document.getElementById('habitNameInput').value.trim();
+          const category = document.getElementById('habitCategorySelect').value;
+          const type = document.getElementById('habitTypeSelect').value === 'counter' ? 'counter' : 'check';
+          const dailyGoal = Math.max(1, parseInt(document.getElementById('habitDailyGoalInput').value, 10) || 1);
+          const unit = document.getElementById('habitUnitInput').value.trim();
+          const weeklyTarget = Math.min(7, Math.max(1, parseInt(document.getElementById('habitWeeklyTargetSelect').value, 10) || 7));
+
+          if (!name) return;
+
+          if (editId) {
+            const idx = state.habits.findIndex(item => item.id === editId);
+            if (idx !== -1) {
+              state.habits[idx] = {
+                ...state.habits[idx],
+                name,
+                category,
+                type,
+                dailyGoal,
+                unit,
+                weeklyTarget,
+                color: modalAccentColor
+              };
+              showToast('Kebiasaan diperbarui.');
+            }
+          } else {
+            state.habits.push({
+              id: 'h_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+              name,
+              category,
+              type,
+              dailyGoal,
+              unit,
+              weeklyTarget,
+              color: modalAccentColor
+            });
+            showToast('Kebiasaan ditambahkan.');
+          }
+
+          saveToStorage();
+          closeHabitModal();
+          renderAll();
+        });
+
+        // Modal Data (JSON / CSV / Reset)
+        document.getElementById('openDataModalBtn')?.addEventListener('click', openDataModal);
+        document.getElementById('closeDataModalBtn')?.addEventListener('click', closeDataModal);
+
+        document.getElementById('exportJsonBtn')?.addEventListener('click', () => {
+          downloadFile(
+            JSON.stringify(state, null, 2),
+            `ruang-kebiasaan-${getTodayKey()}.json`,
+            'application/json'
+          );
+          showToast('Backup JSON berhasil diunduh.');
+        });
+
+        document.getElementById('importJsonInput')?.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            try {
+              const incoming = JSON.parse(String(ev.target.result || ''));
+              if (!incoming || !Array.isArray(incoming.habits)) {
+                showToast('Format file JSON tidak valid.');
+                return;
+              }
+              state = normalizeImportedState(incoming);
+              saveToStorage();
+              closeDataModal();
+              renderAll();
+              showToast('Data JSON berhasil dipulihkan.');
+            } catch (err) {
+              showToast('Gagal membaca file JSON.');
+            }
+          };
+          reader.readAsText(file);
+          e.target.value = '';
+        });
+
+        document.getElementById('exportCsvBtn')?.addEventListener('click', () => {
+          const daysCount = getDaysInMonth(selectedYear, selectedMonth);
+          const header = ['Kebiasaan', 'Kategori', 'Tipe', 'Target/Minggu'];
+          for (let d = 1; d <= daysCount; d++) {
+            header.push(makeDateKey(selectedYear, selectedMonth, d));
+          }
+          header.push('Hari Selesai', 'Izin / Sakit', 'Absen / Terlewat', 'Persentase (%)');
+
+          const lines = [header.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')];
+          state.habits.forEach(habit => {
+            let doneCount = 0;
+            let excusedCount = 0;
+            let absentCount = 0;
+            const row = [
+              habit.name,
+              habit.category,
+              habit.type === 'counter' ? `counter (${habit.dailyGoal}${habit.unit ? ' ' + habit.unit : ''})` : 'check',
+              habit.weeklyTarget
+            ];
+            for (let d = 1; d <= daysCount; d++) {
+              const dk = makeDateKey(selectedYear, selectedMonth, d);
+              const st = getEffectiveDayStatus(habit, dk);
+              const raw = getLogValue(habit.id, dk);
+              if (st === 'done') {
+                doneCount++;
+                row.push(habit.type === 'counter' ? `${raw} (Selesai)` : 'Selesai');
+              } else if (st === 'excused') {
+                excusedCount++;
+                row.push('Izin / Sakit');
+              } else if (st === 'absent') {
+                absentCount++;
+                row.push('Absen / Terlewat');
+              } else {
+                row.push(raw > 0 ? String(raw) : '');
+              }
+            }
+            const effectiveDenom = Math.max(1, daysCount - excusedCount);
+            const pct = Math.min(100, Math.round((doneCount / effectiveDenom) * 100));
+            row.push(doneCount, excusedCount, absentCount, pct);
+            lines.push(row.map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
+          });
+
+          const ym = `${selectedYear}-${String(selectedMonth + 1).padStart(2, '0')}`;
+          downloadFile(lines.join('\n'), `rekap-kebiasaan-${ym}.csv`, 'text/csv;charset=utf-8;');
+          showToast('Rekap CSV berhasil diunduh.');
+        });
+
+        document.getElementById('resetDefaultDataBtn')?.addEventListener('click', () => {
+          state = buildDefaultData();
+          activeDateKey = getTodayKey();
+          selectedYear = TODAY_YEAR;
+          selectedMonth = TODAY_MONTH;
+          saveToStorage();
+          closeDataModal();
+          renderAll();
+          showToast('Data dikembalikan ke bawaan.');
+        });
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            closeHabitModal();
+            closeDataModal();
+          }
+        });
+      }
+
+      // Inisialisasi aplikasi
+      initPalette();
+      initTheme();
+      loadFromStorage();
+      bindEvents();
+      setActiveTab('today');
+    })();
+  </script>
+</body>
+</html>
